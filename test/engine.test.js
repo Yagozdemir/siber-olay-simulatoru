@@ -169,3 +169,16 @@ test2('rapor çıktısı HTML kaçışlı ve karar, MITRE, öneri içerir', () =
   assert2.ok(html.includes('T1566.001'));
   assert2.ok(html.includes('Next time'));
 });
+
+test2('yalnız zararsız uyarılar yer değiştirir, tehditlerin sırası korunur', () => {
+  const alerts = localize(S2, 'tr')[0].alerts;
+  const threats = (list) => list.filter((a) => a.answer !== 'ignore').map((a) => a.id);
+  const seen = new Set();
+  for (const r of [0, 0.2, 0.5, 0.8, 0.999]) {
+    const out = E2.shuffleBenign(alerts, () => r);
+    assert2.deepStrictEqual(threats(out), threats(alerts));
+    assert2.deepStrictEqual(out.map((a) => a.id).sort(), alerts.map((a) => a.id).sort());
+    seen.add(out.map((a) => a.id).join());
+  }
+  assert2.ok(seen.size > 2);
+});

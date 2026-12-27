@@ -63,7 +63,9 @@ function show(screen) {
 }
 
 function start(scenario) {
+  $('coach').hidden = true;
   run = Engine.createRun(scenario, level);
+  run.alerts = Engine.shuffleBenign(run.alerts);
   $('level-name').textContent = T.levelName(T.levels[level]);
   $('time-bar').max = Engine.LEVELS[level].limit;
   $('scenario-title').textContent = scenario.title;
@@ -110,6 +112,14 @@ function next() {
   for (const button of document.querySelectorAll('[data-tool]')) button.disabled = false;
   Sound.play('alarm');
   ticked = null;
+  if (store.get('coached')) return startClock();
+  $('coach').hidden = false;
+  $('time').textContent = Engine.LEVELS[run.level].limit;
+  $('time-bar').value = Engine.LEVELS[run.level].limit;
+  $('coach-start').focus();
+}
+
+function startClock() {
   started = Date.now();
   tick();
   timer = setInterval(tick, 200);
@@ -163,6 +173,7 @@ function tick() {
 }
 
 function answer(action) {
+  if (!$('coach').hidden) return;
   clearInterval(timer);
   run = Engine.decide(run, action, (Date.now() - started) / 1000);
   const result = run.results[run.results.length - 1];
@@ -173,7 +184,7 @@ function answer(action) {
 
 function inspect(tool) {
   const alert = Engine.current(run);
-  if (!alert || run.used.includes(tool)) return;
+  if (!alert || !$('coach').hidden || run.used.includes(tool)) return;
   run = Engine.investigate(run, tool);
   document.querySelector(`[data-tool="${tool}"]`).disabled = true;
   const li = el('li');
@@ -314,6 +325,11 @@ document.addEventListener('keydown', (e) => {
   const tool = { q: 'intel', w: 'user', e: 'history' }[e.key.toLowerCase()];
   if (action) answer(action);
   else if (tool) inspect(tool);
+});
+$('coach-start').addEventListener('click', () => {
+  store.set('coached', '1');
+  $('coach').hidden = true;
+  startClock();
 });
 $('begin').addEventListener('click', () => show('menu'));
 $('again').addEventListener('click', () => { renderMenu(); show('menu'); });

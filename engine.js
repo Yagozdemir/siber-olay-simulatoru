@@ -24,6 +24,17 @@
     damage: 0, // saldırının yayılması, 0-100
   });
 
+  // Her turda zararsız uyarıların yeri en çok iki sıra oynar; saldırının hikâyesi (tehdit sırası) bozulmaz.
+  function shuffleBenign(alerts, random = Math.random) {
+    const out = alerts.filter((a) => a.answer !== 'ignore');
+    alerts.forEach((a, i) => {
+      if (a.answer !== 'ignore') return;
+      const to = i + Math.floor(random() * 5) - 2;
+      out.splice(Math.max(0, Math.min(out.length, to)), 0, a);
+    });
+    return out;
+  }
+
   const current = (run) => (run.damage >= 100 ? null : run.alerts[run.results.length] || null);
 
   function spread(alert, outcome) {
@@ -88,7 +99,7 @@
     };
   }
 
-  const api = { ACTIONS, TOOLS, TOOL_COST, investigate, LEVELS, createRun, current, decide, report, feedback };
+  const api = { ACTIONS, TOOLS, TOOL_COST, investigate, shuffleBenign, LEVELS, createRun, current, decide, report, feedback };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Engine = api;
 })(this);
