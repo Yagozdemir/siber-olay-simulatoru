@@ -9,6 +9,7 @@ Tarayıcıda oynanan bir eğitim oyunu. Nöbetçi güvenlik operatörüsün: uya
 - Zincirleme olaylar: kaçan tehdit yeni bir uyarı olarak geri döner
 - Süre ve puan; senaryo ve seviye başına en iyi skor tarayıcıda saklanır
 - Karardan önce inceleme: adresi sorgula, kullanıcıya sor, geçmişe bak (her biri 5 sn yer)
+- İpuçları tek başına cevabı vermez; zararsız uyarıların sırası her turda değişir; ilk oyunda kısa yönlendirme
 - Tehdit uyarılarında MITRE ATT&CK teknik numarası; rapor tek sayfalık HTML olarak indirilebilir
 - Türkçe ve İngilizce; kısa uyarı sesleri (kapatılabilir)
 - Sonda her kararın doğrusunu ve nedenini gösteren olay raporu

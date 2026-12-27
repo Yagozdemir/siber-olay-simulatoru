@@ -209,6 +209,43 @@ legend { padding: 0; font-size: 16px; margin-bottom: 10px }
   gap: var(--space) var(--gap);
 }
 .mission { display: contents }
+#coach {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  background: #050817a6;
+  backdrop-filter: blur(2px);
+}
+.coach-card {
+  width: min(100%, 460px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid #75648c;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #242140f5, #11162bf5);
+  box-shadow: 0 18px 60px #030611a8, inset 0 1px #ffffff12;
+}
+.coach-card h3 { color: var(--gold); font-size: clamp(21px, 5vw, 26px) }
+.coach-card ol { display: grid; gap: 12px; margin: 20px 0 22px; padding-left: 26px; color: #e2e7f5; line-height: 1.5 }
+.coach-card li { padding-left: 4px }
+.coach-card li::marker { color: var(--gold); font-weight: 700 }
+#coach-start {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 16px;
+  border: 1px solid #ffcf86;
+  border-radius: 10px;
+  background: linear-gradient(105deg, #ffca7d, var(--gold));
+  color: var(--base);
+  font-weight: 700;
+}
+#coach-start:hover, #coach-start:focus-visible { background: #ffd492 }
+#coach-start:active { background: var(--gold) }
 .game-heading { grid-area: heading; display: flex; align-items: center; gap: var(--gap); min-height: clamp(76px, 11vh, 100px); padding-top: var(--space) }
 .game-title { flex: 1 }
 .game-title h2 { font-size: clamp(21px, 2vw, 30px); letter-spacing: -.02em }
