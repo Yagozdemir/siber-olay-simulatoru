@@ -62,11 +62,14 @@ function next() {
   $('damage-text').textContent = `%${run.damage}`;
   if (!alert) return finish();
   const index = run.results.length;
+  while ($('queue').children.length < run.alerts.length) $('queue').append(el('li', `Uyarı ${$('queue').children.length + 1}`));
   [...$('queue').children].forEach((li, i) => {
     li.className = i < index ? 'done' : i === index ? 'active' : 'waiting';
+    if (i <= index && run.alerts[i].chain) li.classList.add('chain');
     if (i === index) li.textContent = alert.title;
   });
-  $('alert-source').textContent = alert.source;
+  $('alert-source').textContent = alert.chain ? `Zincirleme olay · ${alert.source}` : alert.source;
+  document.querySelector('.alert-card').classList.toggle('chain', Boolean(alert.chain));
   $('alert-title').textContent = alert.title;
   $('alert-context').textContent = alert.context;
   flash(document.querySelector('.alert-card'), 'alert-flash');
@@ -122,7 +125,7 @@ function finish() {
   $('report-list').replaceChildren(...r.results.map((x) => {
     const li = el('li', undefined, x.outcome);
     li.append(
-      el('strong', `${OUTCOME[x.outcome]}: ${x.alert.title}`),
+      el('strong', `${OUTCOME[x.outcome]}: ${x.alert.chain ? 'Zincirleme · ' : ''}${x.alert.title}`),
       el('p', `Senin kararın: ${x.action ? LABEL[x.action] : 'yok'} · Doğrusu: ${LABEL[x.alert.answer]}`),
       el('p', x.alert.why),
     );

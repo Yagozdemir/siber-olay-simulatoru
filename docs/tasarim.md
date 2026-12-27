@@ -9,6 +9,7 @@
 - Her uyarıda üç karar: izole et, engelle, yok say.
 - Puan: doğru karar (100 + kalan saniye) x çarpan (1, 1,5, 2); yanlış -50; süre dolarsa 0.
 - Yayılma: yanlış +20, kaçan tehdit +25, gereksiz müdahale +10; 100 olunca vardiya biter.
+- Zincirleme olay: kaçan tehdit bir uyarı sonra devam olayı doğurur (yer başına bir kez).
 - Sonda rapor: her uyarıda ne seçildiği, doğrusu ve nedeni.
 
 ## Yaklaşımlar

@@ -93,3 +93,7 @@ h1 { margin:0;font-size:17px;font-weight:650;letter-spacing:.01em; }
 #feedback {margin:8px 0 0;min-height:4.4em;padding:5px 8px;border-left:2px solid #31454d;color:var(--muted);font-size:11px;line-height:1.45}
 #feedback.correct {border-color:var(--contained);color:#bfeadd}#feedback.wrong {border-color:var(--breached);color:#ffd0cd}#feedback.missed {border-color:var(--warning);color:#ffe0ad}
 @media (prefers-reduced-motion:reduce) {#log::after {animation:none}}
+/* Zincirleme olay: önceki bir kararın sonucu */
+.alert-card.chain .alert-content {border-left:4px double var(--breached);background:linear-gradient(100deg,#321f21,#192125)}
+.alert-card.chain #alert-source {color:#ffb3ae;font-weight:700}
+#queue li.chain {border-left:3px double var(--breached)}

@@ -6,6 +6,7 @@ Tarayıcıda oynanan bir eğitim oyunu. Nöbetçi güvenlik operatörüsün: uya
 - 3 senaryo: kimlik avı e-postası, şüpheli giriş denemesi, zararlı yazılım belirtisi
 - Üç zorluk: kolay (5 uyarı, 45 sn), orta (7 uyarı, 30 sn), zor (9 uyarı, 18 sn); bir kısmı bilerek zararsız
 - Ağ haritası ve yayılma göstergesi: yanlışlar saldırıyı büyütür
+- Zincirleme olaylar: kaçan tehdit yeni bir uyarı olarak geri döner
 - Süre ve puan
 - Sonda her kararın doğrusunu ve nedenini gösteren olay raporu
 - Klavyeyle oynanır (1, 2, 3); telefonda da çalışacak şekilde düzenlendi

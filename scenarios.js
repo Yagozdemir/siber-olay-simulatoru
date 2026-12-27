@@ -5,6 +5,8 @@
   const alert = (level, node, source, answer, title, context, logs, why) =>
     ({ level, node, source, answer, title, context, logs, why });
 
+  const chain = (a) => ({ ...a, chain: true });
+
   const scenarios = [
     {
       id: 'phishing',
@@ -48,6 +50,24 @@
           ['09:26 sorgu=sirket-giris.example, 5 cihaz', '09:26 dosya indirme yok, form gönderimi yok'],
           'Henüz bulaşma yok. Alan adını DNS düzeyinde engellemek beş cihazı birden korur.'),
       ],
+      follows: {
+        mail: chain(alert(1, 'muh', 'Uç nokta koruması', 'isolate', 'Sahte fatura bir kişiye daha ulaştı',
+          'Gelen kutusunda kalan sahte e-postayı başka bir çalışan açtı.',
+          ['09:30 MUH-PC-04 fatura.pdf.js açıldı', '09:30 powershell.exe (gizli pencere)'],
+          'Zararlı artık bu cihazda çalışıyor; hemen ağdan ayrılmalı.')),
+        web: chain(alert(1, 'identity', 'Kimlik sunucusu', 'isolate', 'Sahte sayfaya parola girildi',
+          'Açık kalan sahte sayfayı bir çalışan daha ziyaret etti.',
+          ['09:31 e.personel form gönderimi: sirket-giris.example', '09:33 e.personel OK src=198.51.100.23'],
+          'Parola saldırganın elinde ve kullanılıyor; hesap ayrılıp oturumları kapatılmalı.')),
+        muh: chain(alert(1, 'files', 'Dosya sunucusu', 'isolate', 'Zararlı ortak klasöre sıçradı',
+          'Ele geçen muhasebe bilgisayarı ortak klasöre yazabiliyor.',
+          ['09:32 kaynak=MUH-PC-07', '09:32 ortak klasöre 30 adet .js kopyalandı'],
+          'Cihaz yayılma noktası oldu; ağdan ayrılmalı.')),
+        identity: chain(alert(1, 'mail', 'E-posta sunucusu', 'isolate', 'Posta kutusu dışarı kopyalanıyor',
+          'İzin verilen uygulama hâlâ çalışıyor.',
+          ['09:35 uygulama=PDF Görüntüleyici Pro', '09:35 1.900 ileti indirildi'],
+          'Hesap ayrılıp uygulamanın izni iptal edilmeden kopyalama durmaz.')),
+      },
     },
     {
       id: 'login',
@@ -91,6 +111,20 @@
           ['03:36 user=svc_backup2 paylaşım=Muhasebe,IK', '03:36 2,1 GB kopyalandı', '03:37 hedef=198.51.100.77'],
           'Veri dışarı çıkıyor. Hesap ve oturum hemen ayrılmalı.'),
       ],
+      follows: {
+        vpn: chain(alert(1, 'vpn', 'VPN', 'isolate', 'Saldırgan VPN’den içeri girdi',
+          'Kesilmeyen giriş denemelerinin ardından bir oturum açıldı.',
+          ['03:40 src=203.0.113.9 user=destek OK', '03:40 iç ağda tarama başladı'],
+          'İçeride yabancı bir oturum var; hesap ayrılıp oturum kapatılmalı.')),
+        identity: chain(alert(1, 'files', 'Dosya sunucusu', 'isolate', 'Ele geçen hesap paylaşımları tarıyor',
+          'Kimlik tarafındaki saldırı dosya sunucusuna ulaştı.',
+          ['03:42 user=c.personel 60 paylaşım listelendi', '03:42 src=198.51.100.77'],
+          'Hesap veri toplamaya başladı; hemen ayrılmalı.')),
+        files: chain(alert(1, 'servers', 'Güvenlik duvarı', 'block', 'Kopyalanan veri dışarı gönderiliyor',
+          'Toplanan dosyalar tek bir dış adrese akıyor.',
+          ['03:45 hedef=203.0.113.150:443', '03:45 gönderim sürüyor, 800 MB'],
+          'Hedef adres engellenirse sızıntı durur.')),
+      },
     },
     {
       id: 'malware',
@@ -134,6 +168,24 @@
           ['11:04 GET http://odeme-kurtar.example', '11:04 2 cihaz, bağlantı henüz kurulmadı'],
           'Adres engellenirse anahtar alışverişi ve yeni indirmeler durur.'),
       ],
+      follows: {
+        depo: chain(alert(1, 'muh', 'Uç nokta koruması', 'isolate', 'Program ikinci bilgisayara atladı',
+          'Depo bilgisayarı hâlâ ağa bağlıydı.',
+          ['10:35 MUH-PC-02 svch0st.exe imza=yok', '10:35 kaynak=DEPO-PC-02'],
+          'Yeni bulaşan cihaz da ağdan ayrılmalı.')),
+        web: chain(alert(1, 'depo', 'Uç nokta koruması', 'isolate', 'Komuta adresinden yeni yük indi',
+          'Açık kalan bağlantıdan saldırgan yeni bir program gönderdi.',
+          ['10:37 DEPO-PC-04 indirme: guncelle.exe imza=yok', '10:37 işlem başlatıldı'],
+          'İndirilen program çalışıyor; cihaz ağdan ayrılmalı.')),
+        files: chain(alert(1, 'servers', 'Sunucu izleme', 'isolate', 'Şifreleme yedek sunucusuna ulaştı',
+          'Dosya sunucusundaki kilitleme durdurulmadı.',
+          ['10:40 YEDEK-SRV .kilitli uzantılı dosyalar', '10:40 kaynak=DEPO-PC-02 oturumu'],
+          'Yedekler de giderse geri dönüş kalmaz; sunucu hemen ayrılmalı.')),
+        muh: chain(alert(1, 'files', 'Dosya sunucusu', 'isolate', 'Muhasebe dosyaları kilitleniyor',
+          'Yedek kopyaları silinen cihaz şifrelemeye başladı.',
+          ['10:42 kaynak=MUH-PC-05', '10:42 300 dosya > .kilitli'],
+          'Fidye yazılımı çalışıyor; cihaz ağdan ayrılmalı.')),
+      },
     },
   ];
 

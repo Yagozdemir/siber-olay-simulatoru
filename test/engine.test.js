@@ -71,3 +71,43 @@ test('karar sonrası geri bildirim sonucu, doğrusunu ve nedeni söyler', () => 
   assert.strictEqual(feedback({ alert, outcome: 'wrong' }), 'Yanlış, doğrusu: Engelle. Kaynak kesilir.');
   assert.strictEqual(feedback({ alert, outcome: 'missed' }), 'Süre doldu, doğrusu: Engelle. Kaynak kesilir.');
 });
+
+const chained = {
+  alerts: [
+    { title: 'a', answer: 'block', level: 1, node: 'web' },
+    { title: 'b', answer: 'ignore', level: 1, node: 'web' },
+    { title: 'c', answer: 'block', level: 1, node: 'web' },
+  ],
+  follows: { web: { title: 'z', answer: 'isolate', level: 1, node: 'web', chain: true } },
+};
+
+test('kaçan tehdit bir uyarı sonra zincirleme olay doğurur', () => {
+  const run = decide(createRun(chained), 'ignore', 0);
+  assert.strictEqual(titles(run), 'abzc');
+  assert.strictEqual(run.results[0].spawned, true);
+});
+
+test('doğru karar ve zararsız uyarıdaki yanlış zincir başlatmaz', () => {
+  let run = decide(createRun(chained), 'block', 0);
+  run = decide(run, 'block', 0);
+  assert.strictEqual(titles(run), 'abc');
+});
+
+test('her yer bir kez zincirlenir; zincir yeni zincir doğurmaz; son uyarıdan sonra eklenir', () => {
+  let run = createRun(chained);
+  for (let i = 0; i < 4; i++) run = decide(run, 'ignore', 0);
+  assert.strictEqual(titles(run), 'abzc');
+  let last = decide(decide(createRun(chained), 'block', 0), 'ignore', 0);
+  last = decide(last, null, 0);
+  assert.strictEqual(titles(last), 'abcz');
+});
+
+test('senaryolarda her tehdit yerinin devam olayı var', () => {
+  for (const s of scenarios) {
+    for (const a of s.alerts.filter((x) => x.answer !== 'ignore')) {
+      const f = s.follows[a.node];
+      assert.ok(f && f.chain && f.answer !== 'ignore', `${s.id} ${a.node}`);
+      assert.ok(f.title && f.source && f.why && f.context && f.logs.length && scenarios.nodes[f.node], f.title);
+    }
+  }
+});

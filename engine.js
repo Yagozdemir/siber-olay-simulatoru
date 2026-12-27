@@ -33,19 +33,26 @@
     const outcome = missed ? 'missed' : action === alert.answer ? 'correct' : 'wrong';
     const points = outcome === 'correct' ? Math.round((100 + Math.floor(limit - seconds)) * multiplier)
       : outcome === 'wrong' ? -50 : 0;
+    // Kaçan tehdit, sıradaki uyarıdan sonra devam olayı olarak geri döner (yer başına bir kez).
+    const follow = run.scenario.follows && run.scenario.follows[alert.node];
+    const spawned = Boolean(follow) && alert.answer !== 'ignore' && outcome !== 'correct'
+      && !alert.chain && !run.alerts.includes(follow);
+    const alerts = [...run.alerts];
+    if (spawned) alerts.splice(run.results.length + 2, 0, follow);
     return {
       ...run,
-      results: [...run.results, { alert, action: missed ? null : action, outcome, points }],
+      alerts,
+      results: [...run.results, { alert, action: missed ? null : action, outcome, points, spawned }],
       score: run.score + points,
       damage: Math.min(100, run.damage + spread(alert, outcome)),
     };
   }
 
   const NAMES = { isolate: 'İzole et', block: 'Engelle', ignore: 'Yok say' };
-  function feedback({ alert, outcome }) {
+  function feedback({ alert, outcome, spawned }) {
     const head = outcome === 'correct' ? 'Doğru.'
       : `${outcome === 'missed' ? 'Süre doldu' : 'Yanlış'}, doğrusu: ${NAMES[alert.answer]}.`;
-    return `${head} ${alert.why}`;
+    return `${head} ${alert.why}${spawned ? ' Bu tehdit yayılıyor, devamı gelecek.' : ''}`;
   }
 
   function report(run) {
