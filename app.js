@@ -3,9 +3,14 @@ const $ = (id) => document.getElementById(id);
 const LABEL = { isolate: 'İzole et', block: 'Engelle', ignore: 'Yok say' };
 const OUTCOME = { correct: 'Doğru', wrong: 'Yanlış', missed: 'Kaçırıldı' };
 const STATE = { calm: 'Sakin', active: 'Uyarı', contained: 'Korundu', breached: 'Sızıldı' };
+const ROOMS = {
+  mail: 'Posta odası', web: 'İnternet geçidi', vpn: 'VPN kapısı', identity: 'Kimlik kasası',
+  muh: 'Muhasebe', depo: 'Depo', files: 'Dosya arşivi', servers: 'Sunucu odası',
+};
 let run, started, timer, level = 'easy';
 
 function flash(node, className) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   node.classList.remove(className);
   void node.offsetWidth;
   node.classList.add(className);
@@ -37,6 +42,8 @@ function setFeedback(result) {
 
 function show(screen) {
   for (const id of ['menu', 'game', 'report']) $(id).hidden = id !== screen;
+  document.querySelector('.how').hidden = screen !== 'menu';
+  window.scrollTo(0, 0);
 }
 
 function start(scenario) {
@@ -62,11 +69,16 @@ function next() {
   $('damage-text').textContent = `%${run.damage}`;
   if (!alert) return finish();
   const index = run.results.length;
+  document.querySelector('.position').textContent = `${index + 1} / ${run.alerts.length}`;
   while ($('queue').children.length < run.alerts.length) $('queue').append(el('li', `Uyarı ${$('queue').children.length + 1}`));
   [...$('queue').children].forEach((li, i) => {
     li.className = i < index ? 'done' : i === index ? 'active' : 'waiting';
     if (i <= index && run.alerts[i].chain) li.classList.add('chain');
-    if (i === index) li.textContent = alert.title;
+    const status = i < index ? OUTCOME[run.results[i].outcome] : i === index ? 'Etkin' : 'Bekliyor';
+    li.title = `Uyarı ${i + 1} · ${status}${i <= index ? ' · ' + run.alerts[i].title : ''}`;
+    li.setAttribute('aria-label', li.title);
+    li.textContent = i < index ? { correct: '✓', wrong: '×', missed: '–' }[run.results[i].outcome] : i + 1;
+    if (i < index) li.classList.add(run.results[i].outcome);
   });
   $('alert-source').textContent = alert.chain ? `Zincirleme olay · ${alert.source}` : alert.source;
   document.querySelector('.alert-card').classList.toggle('chain', Boolean(alert.chain));
@@ -77,6 +89,7 @@ function next() {
   entries.forEach((entry) => entry.classList.add('log-flash'));
   $('log').append(...entries);
   $('log').scrollTop = $('log').scrollHeight;
+  document.querySelector('.mission').scrollTop = 0;
   started = Date.now();
   tick();
   timer = setInterval(tick, 200);
@@ -89,12 +102,19 @@ function drawMap(alert) {
     if (a.answer === 'ignore' || state[a.node] === 'breached') continue;
     state[a.node] = outcome === 'correct' ? 'contained' : 'breached';
   }
-  $('map').replaceChildren(...Object.entries(Scenarios.nodes).map(([id, name]) => {
+  $('map').replaceChildren(...Object.keys(Scenarios.nodes).map((id) => {
     const now = alert && alert.node === id;
     const li = el('li', undefined, `${state[id] || 'calm'}${now ? ' active' : ''}`);
     li.dataset.node = id;
     const label = [state[id] && STATE[state[id]], now && STATE.active].filter(Boolean).join(', ') || STATE.calm;
-    li.append(el('strong', name), el('span', label));
+    const room = el('div', undefined, 'room');
+    const image = el('img');
+    image.alt = '';
+    image.src = `assets/${id}.webp`;
+    room.append(image);
+    const caption = el('div', undefined, 'caption');
+    caption.append(el('strong', ROOMS[id]), el('span', label));
+    li.append(room, caption);
     return li;
   }));
 }
@@ -120,7 +140,7 @@ function finish() {
   const r = Engine.report(run);
   $('report-score').textContent = r.score;
   const verdict = r.lost ? `Saldırı yayıldı, vardiya kaybedildi.${r.unseen ? ` ${r.unseen} uyarıya sıra gelmedi.` : ''}`
-    : r.damage === 0 ? 'Temiz vardiya: saldırı hiç yayılamadı.' : `Vardiya tamamlandı; yayılma %${r.damage}.`;
+    : r.damage === 0 ? 'Saldırı hiç yayılmadan vardiyayı tamamladın.' : `Vardiya tamamlandı. Yayılma %${r.damage}.`;
   $('report-summary').textContent = `${Engine.LEVELS[run.level].label} seviye. ${verdict} ${r.correct} doğru, ${r.wrong} yanlış, ${r.missed} kaçırıldı.`;
   $('report-list').replaceChildren(...r.results.map((x) => {
     const li = el('li', undefined, x.outcome);
@@ -138,13 +158,10 @@ $('scenario-list').replaceChildren(...Scenarios.map((s) => {
   const button = el('button', undefined, 'scenario');
   button.type = 'button';
   button.classList.add(`scenario-${s.id}`);
-  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  icon.setAttribute('viewBox', '0 0 48 48');
-  icon.setAttribute('aria-hidden', 'true');
-  const iconPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  iconPath.setAttribute('d', s.id === 'phishing' ? 'M6 13h36v25H6z M7 15l17 13 17-13 M17 19l7 6 7-6' : s.id === 'login' ? 'M24 5l17 7v10c0 10-7 17-17 21C14 39 7 32 7 22V12z M17 24h14 M24 17v14 M13 13l22 22' : 'M24 5l19 8v11c0 10-8 16-19 20C13 40 5 34 5 24V13z M16 25l5 5 11-12 M33 11l5 5');
-  icon.append(iconPath);
-  button.append(icon, el('strong', s.title), el('span', s.brief));
+  const cover = el('img');
+  cover.src = `assets/${s.id}.webp`;
+  cover.alt = '';
+  button.append(cover, el('strong', s.title), el('span', s.brief), el('b', 'Nöbete başla'));
   button.addEventListener('click', () => start(s));
   return button;
 }));
@@ -154,7 +171,7 @@ $('levels').append(...Object.entries(Engine.LEVELS).map(([id, l]) => {
   Object.assign(input, { type: 'radio', name: 'level', value: id, checked: id === level });
   input.addEventListener('change', () => { level = id; });
   const count = Scenarios[0].alerts.filter((a) => a.level <= l.max).length;
-  label.append(input, el('strong', l.label), el('span', `${count} uyarı, uyarı başına ${l.limit} saniye`));
+  label.append(input, el('strong', l.label), el('span', `${count} uyarı · ${l.limit} sn`));
   return label;
 }));
 document.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => answer(b.dataset.action)));
@@ -163,4 +180,5 @@ document.addEventListener('keydown', (e) => {
   if (action && !$('game').hidden && !e.repeat) answer(action);
 });
 $('again').addEventListener('click', () => show('menu'));
+document.querySelector('.how').addEventListener('click', () => document.querySelector('dialog').showModal());
 show('menu');

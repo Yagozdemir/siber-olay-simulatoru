@@ -7,36 +7,111 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar"><div class="topbar-inner"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 28 9v14l-12 6L4 23V9zM10 16h12M16 10v12"/></svg></span><h1>Siber Olay Müdahale Simülatörü</h1><span class="topbar-caption">Olay müdahale merkezi</span></div></header>
-  <main class="workspace">
-    <section id="menu" class="menu-screen">
-      <div class="menu-intro"><div class="intro-copy"><span class="eyebrow"><i></i> Operasyon masası</span><h2>Vardiya kontrolü</h2><p>Nöbetçi güvenlik operatörüsün. Her uyarıda üç seçeneğin var: <b>izole et</b> (cihazı ya da hesabı ayır), <b>engelle</b> (kaynağı kes) ya da <b>yok say</b> (zararsız). Yanlışların saldırıyı yayar; yayılma %100 olursa vardiya biter. Tüm veriler kurgudur.</p></div><div class="intro-signal" aria-hidden="true"><svg viewBox="0 0 160 116"><path d="M18 60h30l12-24 23 51 16-34 12 7h31"/><circle cx="18" cy="60" r="4"/><circle cx="48" cy="60" r="4"/><circle cx="60" cy="36" r="4"/><circle cx="83" cy="87" r="4"/><circle cx="99" cy="53" r="4"/><circle cx="111" cy="60" r="4"/><circle cx="142" cy="60" r="4"/></svg><span>Canlı ağ gözetimi</span></div></div>
-      <fieldset id="levels"><legend>Zorluk seviyesi</legend></fieldset>
-      <div class="scenario-heading"><h3>Olay senaryosu seç</h3><span>Bir vardiya başlat</span></div>
-      <div id="scenario-list" class="scenario-grid"></div>
-    </section>
+  <header class="topbar">
+    <div class="wrap">
+      <svg class="brand" viewBox="0 0 36 40" aria-hidden="true">
+        <path d="M18 2 33 8v10q0 12-15 20Q3 30 3 18V8Z" stroke-width="2.6"/>
+        <path d="M11 21v-6m7 12V10m7 11v-8" stroke-width="3.6" stroke-linecap="square"/>
+      </svg>
+      <h1>Siber Olay Müdahale Simülatörü</h1>
+      <button type="button" class="how" aria-label="Nasıl oynanır?" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.1 2.5Q12 12.2 12 14m0 2.7v.1"/></svg>
+        <span>Nasıl oynanır?</span>
+      </button>
+    </div>
+  </header>
+  <dialog aria-labelledby="help-title">
+    <form method="dialog"><button aria-label="Kapat">×</button></form>
+    <h2 id="help-title">Nasıl oynanır?</h2>
+    <p>Zorluk seviyeni seç. Senaryoya tıkladığında süre başlar. Her uyarıda olay kayıtlarını incele ve süre dolmadan karar ver.</p>
+    <ul>
+      <li><b>1 · İzole et</b> Etkilenen cihazı veya hesabı ağdan ayır.</li>
+      <li><b>2 · Engelle</b> Tehdidin geldiği adresi veya alan adını engelle.</li>
+      <li><b>3 · Yok say</b> İşlem zararsızsa müdahale etme.</li>
+    </ul>
+    <p>Yanlış kararlar ve kaçırdığın tehditler saldırının yayılmasına yol açabilir. Yayılma %100’e ulaşırsa vardiyayı kaybedersin.</p>
+    <small>Tüm olaylar ve veriler kurgudur.</small>
+  </dialog>
 
-    <section id="game" class="game-screen" hidden>
-      <div class="game-heading"><div class="game-title"><span class="eyebrow"><i></i> Müdahale sürüyor</span><h2 id="scenario-title"></h2><p id="brief"></p></div><p class="level-name" id="level-name"></p><div class="damage"><label for="damage">Saldırının yayılması</label><progress id="damage" max="100" value="0"></progress><b id="damage-text">%0</b></div><div class="score-chip"><span>Toplam puan</span><b id="score">0</b></div></div>
-      <div class="game-grid">
-        <aside class="queue-panel panel"><h3>Uyarı kuyruğu</h3><ol id="queue"></ol></aside>
-        <section class="network panel"><div class="panel-heading"><h3>Ağ haritası</h3><span>Kurumsal ağ</span></div><div class="network-stage"><svg class="network-links" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"><path d="M300 30V82 M300 82H150V137 M300 82V137 M300 82H450V137 M150 137V194 M300 137V194 M450 137V194 M150 194H300V250 M300 194V250 M450 194H300V250 M300 250V310 M300 310H150V365 M300 310H450V365"/></svg><ul id="map"></ul></div><div class="map-legend"><span class="legend-calm"><i></i>Sakin</span><span class="legend-active"><i></i>Uyarı</span><span class="legend-contained"><i></i>Korundu</span><span class="legend-breached"><i></i>Sızıldı</span></div></section>
-        <div class="incident-column">
-          <article class="alert-card panel"><div class="timer-readout"><span>Kalan süre</span><b id="time">40</b><small>saniye</small></div><progress id="time-bar"></progress><div class="alert-content"><small id="alert-source"></small><h3 id="alert-title"></h3><p class="alert-hint" id="alert-context"></p></div></article>
-          <section class="decision-panel"><h3>Nasıl müdahale edeceksin?</h3><p class="key-hint">Tuşlar: 1, 2 ve 3</p><div id="actions">
-            <button type="button" data-action="isolate"><span aria-hidden="true">⊘</span> İzole et <kbd>1</kbd></button>
-            <button type="button" data-action="block"><span aria-hidden="true">■</span> Engelle <kbd>2</kbd></button>
-            <button type="button" data-action="ignore"><span aria-hidden="true">✓</span> Yok say <kbd>3</kbd></button>
-          </div><p id="feedback" role="status"></p></section>
-          <section class="log-panel panel"><h3><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>Olay kayıtları</h3><ul id="log"></ul></section>
-        </div>
+  <main class="wrap">
+    <section id="menu">
+      <div class="intro">
+        <h2>Gece <em>nöbeti</em></h2>
+        <p>Şirketin ağı bu gece sana emanet. Kayıtları incele, tehditleri ayırt et ve saldırı yayılmadan müdahale et.</p>
+        <fieldset id="levels"><legend>Zorluk seviyesi</legend></fieldset>
       </div>
+      <h3 class="selection">Senaryonu seç</h3>
+      <div id="scenario-list"></div>
     </section>
 
-    <section id="report" class="report-screen" hidden>
-      <h2>Olay raporu</h2>
-      <p>Puan: <b id="report-score"></b></p>
-      <p id="report-summary"></p>
+    <section id="game" hidden>
+      <div class="mission">
+        <div class="game-heading">
+          <div class="game-title"><h2 id="scenario-title"></h2><p id="brief"></p></div>
+          <p id="level-name"></p>
+          <div class="damage">
+            <label for="damage">Saldırının yayılması</label>
+            <b id="damage-text">%0</b>
+            <progress id="damage" max="100" value="0"></progress>
+          </div>
+          <div class="score-chip"><span>Puan</span><b id="score">0</b></div>
+        </div>
+        <article class="alert-card">
+          <div class="alert-top">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18l-2-3v-5a7 7 0 0 0-14 0v5ZM12 2v2m-2 18h4"/></svg>
+            <span id="alert-source"></span>
+            <div class="timer-readout">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 7v5l3 1m3-8 2-2"/></svg>
+              <b id="time">45</b> sn
+            </div>
+          </div>
+          <progress id="time-bar" aria-label="Kalan süre"></progress>
+          <h3 id="alert-title"></h3>
+          <p id="alert-context"></p>
+        </article>
+        <section class="log-panel">
+          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Olay kayıtları</h3>
+          <ul id="log" tabindex="0" aria-label="Olay kayıtları"></ul>
+        </section>
+        <section class="network">
+          <div class="map-header">
+            <h3>Ağ haritası</h3>
+            <div class="map-legend">
+              <span class="calm">Sakin</span><span class="active">Uyarı</span>
+              <span class="contained">Korundu</span><span class="breached">Sızıldı</span>
+            </div>
+          </div>
+          <div class="stage">
+            <svg class="streets" viewBox="0 0 600 450" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 60 300 210 600 60M0 390 300 240 600 390M0 160 300 310 600 160M0 290 300 140 600 290M0 225 450 0M150 0 600 225 150 450M450 450 0 225"/>
+              <path d="M102 90 204 141 300 93 396 141 498 90M204 141V240L102 291V375M396 141V240L498 291V375M204 240 300 288 396 240M300 288V375M102 90v80l102 51M498 90v80l-102 51"/>
+              <circle cx="204" cy="141" r="4"/><circle cx="396" cy="141" r="4"/><circle cx="300" cy="288" r="4"/>
+            </svg>
+            <ul id="map"></ul>
+          </div>
+        </section>
+        <aside class="queue-panel">
+          <h3>Uyarı kuyruğu <span class="position"></span></h3>
+          <ol id="queue"></ol>
+        </aside>
+      </div>
+      <section class="decision-panel">
+        <h3>Nasıl müdahale edeceksin?</h3>
+        <div id="actions">
+          <button type="button" data-action="isolate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg> İzole et <kbd>1</kbd></button>
+          <button type="button" data-action="block"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg> Engelle <kbd>2</kbd></button>
+          <button type="button" data-action="ignore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M9 5.5a12 12 0 0 1 13 6.5l-3 4M5 8l-3 4q6 9 14 6M10 10a3 3 0 0 0 4 4"/></svg> Yok say <kbd>3</kbd></button>
+        </div>
+        <p id="feedback" role="status"></p>
+      </section>
+    </section>
+
+    <section id="report" hidden>
+      <div class="result">
+        <h2>Olay raporu</h2>
+        <p>Puan <b id="report-score"></b></p>
+        <p id="report-summary"></p>
+      </div>
       <ol id="report-list"></ol>
       <button type="button" id="again">Senaryolara dön</button>
     </section>
