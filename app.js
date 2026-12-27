@@ -7,10 +7,22 @@ const ROOMS = {
   mail: 'Posta odası', web: 'İnternet geçidi', vpn: 'VPN kapısı', identity: 'Kimlik kasası',
   muh: 'Muhasebe', depo: 'Depo', files: 'Dosya arşivi', servers: 'Sunucu odası',
 };
-let run, started, timer, level = 'easy';
+// Ağ haritasındaki kesikli yollar, hedef odaya doğru çizilir.
+const ROUTES = {
+  mail: 'M300 288 204 240V141L102 90',
+  web: 'M300 288 204 240V141L300 93',
+  vpn: 'M300 288 396 240V141L498 90',
+  identity: 'M498 90 396 141V240L300 288 204 240',
+  muh: 'M102 90 204 141V240L300 288 396 240',
+  depo: 'M300 288 204 240 102 291V375',
+  files: 'M204 141V240L300 288V375',
+  servers: 'M300 288 396 240 498 291V375',
+};
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let run, started, timer, scoreFrame, level = 'easy';
 
 function flash(node, className) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (reducedMotion.matches) return;
   node.classList.remove(className);
   void node.offsetWidth;
   node.classList.add(className);
@@ -41,9 +53,12 @@ function setFeedback(result) {
 }
 
 function show(screen) {
-  for (const id of ['menu', 'game', 'report']) $(id).hidden = id !== screen;
+  cancelAnimationFrame(scoreFrame);
+  for (const id of ['intro', 'menu', 'game', 'report']) $(id).hidden = id !== screen;
+  document.querySelector('.topbar').hidden = screen === 'intro';
   document.querySelector('.how').hidden = screen !== 'menu';
   window.scrollTo(0, 0);
+  if (screen === 'intro') $('begin').focus();
 }
 
 function start(scenario) {
@@ -84,7 +99,7 @@ function next() {
   document.querySelector('.alert-card').classList.toggle('chain', Boolean(alert.chain));
   $('alert-title').textContent = alert.title;
   $('alert-context').textContent = alert.context;
-  flash(document.querySelector('.alert-card'), 'alert-flash');
+  if (!alert.chain) flash(document.querySelector('.alert-card'), 'alert-flash');
   const entries = [el('li', `tail -f olay.log --kaynak "${alert.source}"`, 'sep'), ...alert.logs.map(logLine)];
   entries.forEach((entry) => entry.classList.add('log-flash'));
   $('log').append(...entries);
@@ -95,6 +110,22 @@ function next() {
   timer = setInterval(tick, 200);
 }
 
+function createMap() {
+  $('map').replaceChildren(...Object.keys(Scenarios.nodes).map((id) => {
+    const li = el('li');
+    li.dataset.node = id;
+    const room = el('div', undefined, 'room');
+    const image = el('img');
+    image.alt = '';
+    image.src = `assets/${id}.webp`;
+    room.append(image);
+    const caption = el('div', undefined, 'caption');
+    caption.append(el('strong', ROOMS[id]), el('span'));
+    li.append(room, caption);
+    return li;
+  }));
+}
+
 // Sızılan yer sızılmış kalır; korunan yer sonradan sızılabilir.
 function drawMap(alert) {
   const state = {};
@@ -102,21 +133,16 @@ function drawMap(alert) {
     if (a.answer === 'ignore' || state[a.node] === 'breached') continue;
     state[a.node] = outcome === 'correct' ? 'contained' : 'breached';
   }
-  $('map').replaceChildren(...Object.keys(Scenarios.nodes).map((id) => {
+  $('route').setAttribute('d', alert ? ROUTES[alert.node] : '');
+  for (const li of $('map').children) {
+    const id = li.dataset.node;
     const now = alert && alert.node === id;
-    const li = el('li', undefined, `${state[id] || 'calm'}${now ? ' active' : ''}`);
-    li.dataset.node = id;
-    const label = [state[id] && STATE[state[id]], now && STATE.active].filter(Boolean).join(', ') || STATE.calm;
-    const room = el('div', undefined, 'room');
-    const image = el('img');
-    image.alt = '';
-    image.src = `assets/${id}.webp`;
-    room.append(image);
-    const caption = el('div', undefined, 'caption');
-    caption.append(el('strong', ROOMS[id]), el('span', label));
-    li.append(room, caption);
-    return li;
-  }));
+    const status = `${state[id] || 'calm'}${now ? ' active' : ''}`;
+    if (li.className === status) continue;
+    li.className = status;
+    li.querySelector('.caption span').textContent =
+      [state[id] && STATE[state[id]], now && STATE.active].filter(Boolean).join(', ') || STATE.calm;
+  }
 }
 
 function tick() {
@@ -136,9 +162,18 @@ function answer(action) {
   next();
 }
 
+function showScore(score) {
+  const startTime = performance.now();
+  function update(now) {
+    const progress = reducedMotion.matches || !score ? 1 : Math.min(1, Math.max(0, now - startTime) / 460);
+    $('report-score').textContent = Math.round(score * (1 - (1 - progress) ** 3));
+    if (progress < 1) scoreFrame = requestAnimationFrame(update);
+  }
+  update(startTime);
+}
+
 function finish() {
   const r = Engine.report(run);
-  $('report-score').textContent = r.score;
   const verdict = r.lost ? `Saldırı yayıldı, vardiya kaybedildi.${r.unseen ? ` ${r.unseen} uyarıya sıra gelmedi.` : ''}`
     : r.damage === 0 ? 'Saldırı hiç yayılmadan vardiyayı tamamladın.' : `Vardiya tamamlandı. Yayılma %${r.damage}.`;
   $('report-summary').textContent = `${Engine.LEVELS[run.level].label} seviye. ${verdict} ${r.correct} doğru, ${r.wrong} yanlış, ${r.missed} kaçırıldı.`;
@@ -152,6 +187,7 @@ function finish() {
     return li;
   }));
   show('report');
+  showScore(r.score);
 }
 
 $('scenario-list').replaceChildren(...Scenarios.map((s) => {
@@ -161,7 +197,7 @@ $('scenario-list').replaceChildren(...Scenarios.map((s) => {
   const cover = el('img');
   cover.src = `assets/${s.id}.webp`;
   cover.alt = '';
-  button.append(cover, el('strong', s.title), el('span', s.brief), el('b', 'Nöbete başla'));
+  button.append(cover, el('strong', s.title), el('span', s.brief), el('b', 'Bu senaryoyu oyna'));
   button.addEventListener('click', () => start(s));
   return button;
 }));
@@ -179,6 +215,8 @@ document.addEventListener('keydown', (e) => {
   const action = { 1: 'isolate', 2: 'block', 3: 'ignore' }[e.key];
   if (action && !$('game').hidden && !e.repeat) answer(action);
 });
+$('begin').addEventListener('click', () => show('menu'));
 $('again').addEventListener('click', () => show('menu'));
 document.querySelector('.how').addEventListener('click', () => document.querySelector('dialog').showModal());
-show('menu');
+createMap();
+show('intro');

@@ -7,11 +7,13 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar" hidden>
     <div class="wrap">
       <svg class="brand" viewBox="0 0 36 40" aria-hidden="true">
-        <path d="M18 2 33 8v10q0 12-15 20Q3 30 3 18V8Z" stroke-width="2.6"/>
-        <path d="M11 21v-6m7 12V10m7 11v-8" stroke-width="3.6" stroke-linecap="square"/>
+        <g id="shield">
+          <path d="M18 2 33 8v10q0 12-15 20Q3 30 3 18V8Z" stroke-width="2.6"/>
+          <path d="M11 21v-6m7 12V10m7 11v-8" stroke-width="3.6" stroke-linecap="square"/>
+        </g>
       </svg>
       <h1>Siber Olay Müdahale Simülatörü</h1>
       <button type="button" class="how" aria-label="Nasıl oynanır?" aria-haspopup="dialog">
@@ -34,9 +36,25 @@
   </dialog>
 
   <main class="wrap">
-    <section id="menu">
+    <section id="intro" aria-labelledby="intro-title">
+      <div class="skyline" aria-hidden="true"></div>
+      <div class="opening">
+        <div class="byline">
+          <svg class="brand" viewBox="0 0 36 40" aria-hidden="true"><use href="#shield"/></svg>
+          Siber Olay Müdahale Simülatörü
+        </div>
+        <h1 id="intro-title">Gece nöbeti</h1>
+        <p>Şehir uyurken şirket ağında ilk alarm çalıyor. Gün doğana kadar saldırının izini sürmek ve ağı korumak sana düşüyor.</p>
+        <button id="begin" type="button" autofocus>
+          Nöbete başla
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section id="menu" hidden>
       <div class="intro">
-        <h2>Gece <em>nöbeti</em></h2>
+        <h2>Gece nöbeti</h2>
         <p>Şirketin ağı bu gece sana emanet. Kayıtları incele, tehditleri ayırt et ve saldırı yayılmadan müdahale et.</p>
         <fieldset id="levels"><legend>Zorluk seviyesi</legend></fieldset>
       </div>
@@ -86,6 +104,9 @@
               <path d="M0 60 300 210 600 60M0 390 300 240 600 390M0 160 300 310 600 160M0 290 300 140 600 290M0 225 450 0M150 0 600 225 150 450M450 450 0 225"/>
               <path d="M102 90 204 141 300 93 396 141 498 90M204 141V240L102 291V375M396 141V240L498 291V375M204 240 300 288 396 240M300 288V375M102 90v80l102 51M498 90v80l-102 51"/>
               <circle cx="204" cy="141" r="4"/><circle cx="396" cy="141" r="4"/><circle cx="300" cy="288" r="4"/>
+              <defs><path id="route" pathLength="100" fill="none"/></defs>
+              <use class="connection" href="#route"/>
+              <use class="flow" href="#route"/>
             </svg>
             <ul id="map"></ul>
           </div>
