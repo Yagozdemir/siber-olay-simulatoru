@@ -98,7 +98,7 @@ function answer(action) {
 function finish() {
   const r = Engine.report(run);
   $('report-score').textContent = r.score;
-  const verdict = r.lost ? `Saldırı yayıldı, vardiya erken bitti. ${r.unseen} uyarıya sıra gelmedi.`
+  const verdict = r.lost ? `Saldırı yayıldı, vardiya kaybedildi.${r.unseen ? ` ${r.unseen} uyarıya sıra gelmedi.` : ''}`
     : r.damage === 0 ? 'Temiz vardiya: saldırı hiç yayılamadı.' : `Vardiya tamamlandı; yayılma %${r.damage}.`;
   $('report-summary').textContent = `${Engine.LEVELS[run.level].label} seviye. ${verdict} ${r.correct} doğru, ${r.wrong} yanlış, ${r.missed} kaçırıldı.`;
   $('report-list').replaceChildren(...r.results.map((x) => {
@@ -116,7 +116,14 @@ function finish() {
 $('scenario-list').replaceChildren(...Scenarios.map((s) => {
   const button = el('button', undefined, 'scenario');
   button.type = 'button';
-  button.append(el('strong', s.title), el('span', s.brief));
+  button.classList.add(`scenario-${s.id}`);
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('viewBox', '0 0 48 48');
+  icon.setAttribute('aria-hidden', 'true');
+  const iconPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  iconPath.setAttribute('d', s.id === 'phishing' ? 'M6 13h36v25H6z M7 15l17 13 17-13 M17 19l7 6 7-6' : s.id === 'login' ? 'M24 5l17 7v10c0 10-7 17-17 21C14 39 7 32 7 22V12z M17 24h14 M24 17v14 M13 13l22 22' : 'M24 5l19 8v11c0 10-8 16-19 20C13 40 5 34 5 24V13z M16 25l5 5 11-12 M33 11l5 5');
+  icon.append(iconPath);
+  button.append(icon, el('strong', s.title), el('span', s.brief));
   button.addEventListener('click', () => start(s));
   return button;
 }));

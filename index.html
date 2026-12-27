@@ -7,20 +7,20 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar"><div class="topbar-inner"><h1>Siber Olay Müdahale Simülatörü</h1></div></header>
+  <header class="topbar"><div class="topbar-inner"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 28 9v14l-12 6L4 23V9zM10 16h12M16 10v12"/></svg></span><h1>Siber Olay Müdahale Simülatörü</h1><span class="topbar-caption">Olay müdahale merkezi</span></div></header>
   <main class="workspace">
     <section id="menu" class="menu-screen">
-      <h2>Vardiya kontrolü</h2>
-      <p>Nöbetçi güvenlik operatörüsün. Her uyarıda üç seçeneğin var: <b>izole et</b> (cihazı ya da hesabı ayır), <b>engelle</b> (kaynağı kes) ya da <b>yok say</b> (zararsız). Yanlışların saldırıyı yayar; yayılma %100 olursa vardiya biter. Tüm veriler kurgudur.</p>
+      <div class="menu-intro"><div class="intro-copy"><span class="eyebrow"><i></i> Operasyon masası</span><h2>Vardiya kontrolü</h2><p>Nöbetçi güvenlik operatörüsün. Her uyarıda üç seçeneğin var: <b>izole et</b> (cihazı ya da hesabı ayır), <b>engelle</b> (kaynağı kes) ya da <b>yok say</b> (zararsız). Yanlışların saldırıyı yayar; yayılma %100 olursa vardiya biter. Tüm veriler kurgudur.</p></div><div class="intro-signal" aria-hidden="true"><svg viewBox="0 0 160 116"><path d="M18 60h30l12-24 23 51 16-34 12 7h31"/><circle cx="18" cy="60" r="4"/><circle cx="48" cy="60" r="4"/><circle cx="60" cy="36" r="4"/><circle cx="83" cy="87" r="4"/><circle cx="99" cy="53" r="4"/><circle cx="111" cy="60" r="4"/><circle cx="142" cy="60" r="4"/></svg><span>Canlı ağ gözetimi</span></div></div>
       <fieldset id="levels"><legend>Zorluk seviyesi</legend></fieldset>
+      <div class="scenario-heading"><h3>Olay senaryosu seç</h3><span>Bir vardiya başlat</span></div>
       <div id="scenario-list" class="scenario-grid"></div>
     </section>
 
     <section id="game" class="game-screen" hidden>
-      <div class="game-heading"><div><h2 id="scenario-title"></h2><p id="brief"></p></div><p class="level-name" id="level-name"></p><div class="damage"><label for="damage">Saldırının yayılması</label><progress id="damage" max="100" value="0"></progress><b id="damage-text">%0</b></div><div class="score-chip"><span>Toplam puan</span><b id="score">0</b></div></div>
+      <div class="game-heading"><div class="game-title"><span class="eyebrow"><i></i> Müdahale sürüyor</span><h2 id="scenario-title"></h2><p id="brief"></p></div><p class="level-name" id="level-name"></p><div class="damage"><label for="damage">Saldırının yayılması</label><progress id="damage" max="100" value="0"></progress><b id="damage-text">%0</b></div><div class="score-chip"><span>Toplam puan</span><b id="score">0</b></div></div>
       <div class="game-grid">
         <aside class="queue-panel panel"><h3>Uyarı kuyruğu</h3><ol id="queue"></ol></aside>
-        <section class="network panel"><h3>Ağ haritası</h3><ul id="map"></ul></section>
+        <section class="network panel"><div class="panel-heading"><h3>Ağ haritası</h3><span>Kurumsal ağ</span></div><div class="network-stage"><svg class="network-links" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"><path d="M300 30V82 M300 82H150V137 M300 82V137 M300 82H450V137 M150 137V194 M300 137V194 M450 137V194 M150 194H300V250 M300 194V250 M450 194H300V250 M300 250V310 M300 310H150V365 M300 310H450V365"/></svg><ul id="map"></ul></div><div class="map-legend"><span class="legend-calm"><i></i>Sakin</span><span class="legend-active"><i></i>Uyarı</span><span class="legend-contained"><i></i>Korundu</span><span class="legend-breached"><i></i>Sızıldı</span></div></section>
         <div class="incident-column">
           <article class="alert-card panel"><div class="timer-readout"><span>Kalan süre</span><b id="time">40</b><small>saniye</small></div><progress id="time-bar"></progress><div class="alert-content"><small id="alert-source"></small><h3 id="alert-title"></h3><p class="alert-hint" id="alert-context"></p></div></article>
           <section class="decision-panel"><h3>Nasıl müdahale edeceksin?</h3><p class="key-hint">Tuşlar: 1, 2 ve 3</p><div id="actions">
