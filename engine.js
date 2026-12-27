@@ -41,6 +41,13 @@
     };
   }
 
+  const NAMES = { isolate: 'İzole et', block: 'Engelle', ignore: 'Yok say' };
+  function feedback({ alert, outcome }) {
+    const head = outcome === 'correct' ? 'Doğru.'
+      : `${outcome === 'missed' ? 'Süre doldu' : 'Yanlış'}, doğrusu: ${NAMES[alert.answer]}.`;
+    return `${head} ${alert.why}`;
+  }
+
   function report(run) {
     const count = (o) => run.results.filter((r) => r.outcome === o).length;
     return {
@@ -56,7 +63,7 @@
     };
   }
 
-  const api = { ACTIONS, LEVELS, createRun, current, decide, report };
+  const api = { ACTIONS, LEVELS, createRun, current, decide, report, feedback };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Engine = api;
 })(this);

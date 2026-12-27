@@ -19,6 +19,22 @@ function el(tag, text, className) {
   return node;
 }
 
+// Zaman damgası ve anahtarlar renklenir; değerler renklenmez, yoksa cevabı ele verir.
+function logLine(line) {
+  const li = el('li');
+  for (const part of line.split(/(^\d\d:\d\d|[A-Za-zçğıöşüÇĞİÖŞÜ]+(?==))/)) {
+    if (!part) continue;
+    const kind = /^\d\d:\d\d$/.test(part) ? 't' : line.includes(`${part}=`) ? 'k' : '';
+    li.append(kind ? el('span', part, kind) : part);
+  }
+  return li;
+}
+
+function setFeedback(result) {
+  $('feedback').textContent = result ? Engine.feedback(result) : 'Her karardan sonra sonucu burada görürsün.';
+  $('feedback').className = result ? result.outcome : '';
+}
+
 function show(screen) {
   for (const id of ['menu', 'game', 'report']) $(id).hidden = id !== screen;
 }
@@ -30,6 +46,7 @@ function start(scenario) {
   $('scenario-title').textContent = scenario.title;
   $('brief').textContent = scenario.brief;
   $('log').replaceChildren();
+  setFeedback(null);
   $('queue').replaceChildren(...run.alerts.map((_, i) => el('li', `Uyarı ${i + 1}`)));
   show('game');
   next();
@@ -53,7 +70,7 @@ function next() {
   $('alert-title').textContent = alert.title;
   $('alert-context').textContent = alert.context;
   flash(document.querySelector('.alert-card'), 'alert-flash');
-  const entries = [el('li', `--- ${alert.source} ---`, 'sep'), ...alert.logs.map((line) => el('li', line))];
+  const entries = [el('li', `tail -f olay.log --kaynak "${alert.source}"`, 'sep'), ...alert.logs.map(logLine)];
   entries.forEach((entry) => entry.classList.add('log-flash'));
   $('log').append(...entries);
   $('log').scrollTop = $('log').scrollHeight;
@@ -92,6 +109,7 @@ function tick() {
 function answer(action) {
   clearInterval(timer);
   run = Engine.decide(run, action, (Date.now() - started) / 1000);
+  setFeedback(run.results[run.results.length - 1]);
   next();
 }
 

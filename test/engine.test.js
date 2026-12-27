@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { ACTIONS, LEVELS, createRun, current, decide, report } = require('../engine.js');
+const { ACTIONS, LEVELS, createRun, current, decide, report, feedback } = require('../engine.js');
 const scenarios = require('../scenarios.js');
 
 const sample = {
@@ -63,4 +63,11 @@ test('3 senaryo; kolay 5, orta 7, zor 9 uyarı ve alanlar tam', () => {
       assert.ok(scenarios.nodes[a.node], a.title);
     }
   }
+});
+
+test('karar sonrası geri bildirim sonucu, doğrusunu ve nedeni söyler', () => {
+  const alert = { answer: 'block', why: 'Kaynak kesilir.' };
+  assert.strictEqual(feedback({ alert, outcome: 'correct' }), 'Doğru. Kaynak kesilir.');
+  assert.strictEqual(feedback({ alert, outcome: 'wrong' }), 'Yanlış, doğrusu: Engelle. Kaynak kesilir.');
+  assert.strictEqual(feedback({ alert, outcome: 'missed' }), 'Süre doldu, doğrusu: Engelle. Kaynak kesilir.');
 });
