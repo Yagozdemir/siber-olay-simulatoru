@@ -1,48 +1,47 @@
-# Siber Olay Müdahale Simülatörü
+# Cyber Incident Response Simulator
 
-**[Oyunu tarayıcıda oyna](https://yagozdemir.github.io/siber-olay-simulatoru/)**
+**[Play it in your browser](https://yagozdemir.github.io/siber-olay-simulatoru/)** · [Türkçe](README.tr.md)
 
-![Gece nöbeti](docs/video-kapak.png)
+![Night watch](docs/video-kapak.png)
 
-[48 saniyelik tanıtım videosu](docs/tanitim.mp4)
+[48-second demo video](docs/tanitim.mp4) (narrated in Turkish)
 
-Tarayıcıda oynanan bir eğitim oyunu. Nöbetçi güvenlik operatörüsün: uyarıyı ve kayıtları okuyup süre dolmadan **izole et**, **engelle** ya da **yok say** kararını veriyorsun.
+A browser training game. You are the security operator on night watch: read the alert and the logs, then **isolate**, **block** or **ignore** before time runs out.
 
-## Neler var
-- 3 senaryo: kimlik avı e-postası, şüpheli giriş denemesi, zararlı yazılım belirtisi
-- Üç zorluk: kolay (5 uyarı, 45 sn), orta (7 uyarı, 30 sn), zor (9 uyarı, 18 sn); bir kısmı bilerek zararsız
-- Ağ haritası ve yayılma göstergesi: yanlışlar saldırıyı büyütür
-- Zincirleme olaylar: kaçan tehdit yeni bir uyarı olarak geri döner
-- Süre ve puan; senaryo ve seviye başına en iyi skor tarayıcıda saklanır
-- Karardan önce inceleme: adresi sorgula, kullanıcıya sor, geçmişe bak (her biri 5 sn yer)
-- İpuçları tek başına cevabı vermez; zararsız uyarıların sırası her turda değişir; ilk oyunda kısa yönlendirme
-- Tehdit uyarılarında MITRE ATT&CK teknik numarası; rapor tek sayfalık HTML olarak indirilebilir
-- Türkçe ve İngilizce; kısa uyarı sesleri (kapatılabilir)
-- Sonda her kararın doğrusunu ve nedenini gösteren olay raporu
-- Klavyeyle oynanır (1, 2, 3; inceleme Q, W, E); telefonda da çalışacak şekilde düzenlendi
+## Features
+- 3 scenarios: phishing email, suspicious sign-in attempt, signs of malware on a device
+- Three difficulty levels: easy (5 alerts, 45 s), medium (7 alerts, 30 s), hard (9 alerts, 18 s); some alerts are deliberately harmless
+- Network map and spread meter: wrong calls make the attack grow
+- Follow-up incidents: a missed threat comes back as a new alert
+- Score and timer; best score per scenario and level is kept in the browser
+- Investigate before deciding: look up the address, ask the user, check history (each costs 5 s)
+- No single clue gives the answer away; harmless alerts change order between runs; short guidance on the first game
+- MITRE ATT&CK technique IDs on threat alerts; downloadable one-page HTML incident report
+- Turkish and English; short alert sounds (can be muted)
+- Playable with the keyboard (1, 2, 3; investigate with Q, W, E) and laid out for phones
 
-## Çalıştırma
-`index.html` dosyasını tarayıcıda aç. Kurulum ya da derleme yok.
+## Run locally
+Open `index.html` in a browser. No install or build step.
 
-Testler (Node.js gerekir):
+Tests (requires Node.js):
 
 ```
 node --test
 ```
 
-## Yapı
-| Dosya | Görevi |
+## Structure
+| File | Purpose |
 | --- | --- |
-| `engine.js` | Puan, süre ve rapor mantığı |
-| `scenarios.js` | Senaryolar ve açıklamaları |
-| `extras.js` | İnceleme ipuçları, MITRE numaraları, İngilizce metinler |
-| `report.js` | İndirilebilir rapor |
-| `i18n.js`, `sound.js` | Arayüz metinleri, sesler |
-| `app.js` | Ekran ve etkileşim |
-| `style.css` | Görünüm |
+| `engine.js` | Score, timer and report logic |
+| `scenarios.js` | Scenarios and explanations |
+| `extras.js` | Investigation clues, MITRE IDs, English texts |
+| `report.js` | Downloadable report |
+| `i18n.js`, `sound.js` | Interface texts, sounds |
+| `app.js` | Screen and interaction |
+| `style.css` | Appearance |
 
-## Sınırlar
-Tüm veriler kurgudur; gerçek saldırı kodu ya da kurum verisi yoktur. Senaryolar bir güvenlik uzmanı tarafından incelenmedi.
+## Limits
+All data is fictional; there is no real attack code or organisation data. The scenarios have not been reviewed by a security professional.
 
-## Nasıl yapıldı
-Yapay zekâ araçlarıyla birlikte geliştirildi (Claude: mantık ve senaryolar, Codex: görsel tasarım).
+## How it was built
+Developed together with AI tools (Claude: logic and scenarios, Codex: visual design).
