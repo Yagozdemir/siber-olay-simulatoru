@@ -1,5 +1,9 @@
 # Siber Olay Müdahale Simülatörü
 
+![Gece nöbeti](docs/video-kapak.png)
+
+[48 saniyelik tanıtım videosu](docs/tanitim.mp4)
+
 Tarayıcıda oynanan bir eğitim oyunu. Nöbetçi güvenlik operatörüsün: uyarıyı ve kayıtları okuyup süre dolmadan **izole et**, **engelle** ya da **yok say** kararını veriyorsun.
 
 ## Neler var
