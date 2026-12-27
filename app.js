@@ -82,7 +82,7 @@ function next() {
   if (previousScore !== String(run.score)) flash(document.querySelector('.score-chip'), 'score-flash');
   drawMap(alert);
   $('damage').value = run.damage;
-  $('damage-text').textContent = `%${run.damage}`;
+  $('damage-text').textContent = lang === 'tr' ? `%${run.damage}` : `${run.damage}%`;
   if (!alert) return finish();
   const index = run.results.length;
   document.querySelector('.position').textContent = `${index + 1} / ${run.alerts.length}`;
@@ -101,7 +101,7 @@ function next() {
   $('alert-title').textContent = alert.title;
   $('alert-context').textContent = alert.context;
   if (!alert.chain) flash(document.querySelector('.alert-card'), 'alert-flash');
-  const entries = [el('li', `tail -f olay.log --kaynak "${alert.source}"`, 'sep'), ...alert.logs.map(logLine)];
+  const entries = [el('li', `tail -f ${lang === 'tr' ? 'olay.log --kaynak' : 'events.log --source'} "${alert.source}"`, 'sep'), ...alert.logs.map(logLine)];
   entries.forEach((entry) => entry.classList.add('log-flash'));
   $('log').append(...entries);
   $('log').scrollTop = $('log').scrollHeight;
