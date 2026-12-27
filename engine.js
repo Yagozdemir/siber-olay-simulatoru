@@ -8,11 +8,18 @@
     hard: { label: 'Zor', limit: 18, max: 3, multiplier: 2 },
   };
 
+  const TOOLS = ['intel', 'user', 'history'];
+  const TOOL_COST = 5; // her inceleme aracı süreden bu kadar saniye yer
+
+  const investigate = (run, tool) => (run.used.includes(tool) || !TOOLS.includes(tool)
+    ? run : { ...run, used: [...run.used, tool] });
+
   const createRun = (scenario, level = 'easy') => ({
     scenario,
     level,
     alerts: scenario.alerts.filter((a) => a.level <= LEVELS[level].max),
     results: [],
+    used: [],
     score: 0,
     damage: 0, // saldırının yayılması, 0-100
   });
@@ -25,10 +32,11 @@
     return outcome === 'wrong' ? 20 : 25;
   }
 
-  function decide(run, action, seconds) {
+  function decide(run, action, elapsed) {
     const alert = current(run);
     if (!alert) return run;
     const { limit, multiplier } = LEVELS[run.level];
+    const seconds = elapsed + run.used.length * TOOL_COST;
     const missed = !action || seconds >= limit;
     const outcome = missed ? 'missed' : action === alert.answer ? 'correct' : 'wrong';
     const points = outcome === 'correct' ? Math.round((100 + Math.floor(limit - seconds)) * multiplier)
@@ -42,17 +50,27 @@
     return {
       ...run,
       alerts,
-      results: [...run.results, { alert, action: missed ? null : action, outcome, points, spawned }],
+      used: [],
+      results: [...run.results, { alert, action: missed ? null : action, outcome, points, spawned, used: run.used }],
       score: run.score + points,
       damage: Math.min(100, run.damage + spread(alert, outcome)),
     };
   }
 
-  const NAMES = { isolate: 'İzole et', block: 'Engelle', ignore: 'Yok say' };
-  function feedback({ alert, outcome, spawned }) {
-    const head = outcome === 'correct' ? 'Doğru.'
-      : `${outcome === 'missed' ? 'Süre doldu' : 'Yanlış'}, doğrusu: ${NAMES[alert.answer]}.`;
-    return `${head} ${alert.why}${spawned ? ' Bu tehdit yayılıyor, devamı gelecek.' : ''}`;
+  const SAY = {
+    tr: {
+      names: { isolate: 'İzole et', block: 'Engelle', ignore: 'Yok say' },
+      correct: 'Doğru.', missed: 'Süre doldu', wrong: 'Yanlış', right: 'doğrusu', spawned: ' Bu tehdit yayılıyor, devamı gelecek.',
+    },
+    en: {
+      names: { isolate: 'Isolate', block: 'Block', ignore: 'Ignore' },
+      correct: 'Correct.', missed: 'Time ran out', wrong: 'Wrong', right: 'right answer', spawned: ' This threat is spreading; more is coming.',
+    },
+  };
+  function feedback({ alert, outcome, spawned }, lang = 'tr') {
+    const say = SAY[lang];
+    const head = outcome === 'correct' ? say.correct : `${say[outcome]}, ${say.right}: ${say.names[alert.answer]}.`;
+    return `${head} ${alert.why}${spawned ? say.spawned : ''}`;
   }
 
   function report(run) {
@@ -70,7 +88,7 @@
     };
   }
 
-  const api = { ACTIONS, LEVELS, createRun, current, decide, report, feedback };
+  const api = { ACTIONS, TOOLS, TOOL_COST, investigate, LEVELS, createRun, current, decide, report, feedback };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Engine = api;
 })(this);

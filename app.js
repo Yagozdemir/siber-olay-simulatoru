@@ -1,12 +1,12 @@
-/* global Engine, Scenarios */
+/* global Engine, Scenarios, Extras, Report, Sound, I18N */
 const $ = (id) => document.getElementById(id);
-const LABEL = { isolate: 'İzole et', block: 'Engelle', ignore: 'Yok say' };
-const OUTCOME = { correct: 'Doğru', wrong: 'Yanlış', missed: 'Kaçırıldı' };
-const STATE = { calm: 'Sakin', active: 'Uyarı', contained: 'Korundu', breached: 'Sızıldı' };
-const ROOMS = {
-  mail: 'Posta odası', web: 'İnternet geçidi', vpn: 'VPN kapısı', identity: 'Kimlik kasası',
-  muh: 'Muhasebe', depo: 'Depo', files: 'Dosya arşivi', servers: 'Sunucu odası',
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* depolama kapalı */ } },
 };
+let lang = store.get('lang') || (navigator.language.startsWith('tr') ? 'tr' : 'en');
+let T = I18N[lang];
+let lastReport, ticked;
 // Ağ haritasındaki kesikli yollar, hedef odaya doğru çizilir.
 const ROUTES = {
   mail: 'M300 288 204 240V141L102 90',
@@ -48,7 +48,7 @@ function logLine(line) {
 }
 
 function setFeedback(result) {
-  $('feedback').textContent = result ? Engine.feedback(result) : 'Her karardan sonra sonucu burada görürsün.';
+  $('feedback').textContent = result ? Engine.feedback(result, lang) : T.feedbackIdle;
   $('feedback').className = result ? result.outcome : '';
 }
 
@@ -57,19 +57,20 @@ function show(screen) {
   for (const id of ['intro', 'menu', 'game', 'report']) $(id).hidden = id !== screen;
   document.querySelector('.topbar').hidden = screen === 'intro';
   document.querySelector('.how').hidden = screen !== 'menu';
+  $('lang').hidden = screen === 'game';
   window.scrollTo(0, 0);
   if (screen === 'intro') $('begin').focus();
 }
 
 function start(scenario) {
   run = Engine.createRun(scenario, level);
-  $('level-name').textContent = `${Engine.LEVELS[level].label} seviye`;
+  $('level-name').textContent = T.levelName(T.levels[level]);
   $('time-bar').max = Engine.LEVELS[level].limit;
   $('scenario-title').textContent = scenario.title;
   $('brief').textContent = scenario.brief;
   $('log').replaceChildren();
   setFeedback(null);
-  $('queue').replaceChildren(...run.alerts.map((_, i) => el('li', `Uyarı ${i + 1}`)));
+  $('queue').replaceChildren(...run.alerts.map((_, i) => el('li', `${T.alert} ${i + 1}`)));
   show('game');
   next();
 }
@@ -85,17 +86,17 @@ function next() {
   if (!alert) return finish();
   const index = run.results.length;
   document.querySelector('.position').textContent = `${index + 1} / ${run.alerts.length}`;
-  while ($('queue').children.length < run.alerts.length) $('queue').append(el('li', `Uyarı ${$('queue').children.length + 1}`));
+  while ($('queue').children.length < run.alerts.length) $('queue').append(el('li', `${T.alert} ${$('queue').children.length + 1}`));
   [...$('queue').children].forEach((li, i) => {
     li.className = i < index ? 'done' : i === index ? 'active' : 'waiting';
     if (i <= index && run.alerts[i].chain) li.classList.add('chain');
-    const status = i < index ? OUTCOME[run.results[i].outcome] : i === index ? 'Etkin' : 'Bekliyor';
-    li.title = `Uyarı ${i + 1} · ${status}${i <= index ? ' · ' + run.alerts[i].title : ''}`;
+    const status = i < index ? T.outcomes[run.results[i].outcome] : i === index ? T.active : T.waiting;
+    li.title = `${T.alert} ${i + 1} · ${status}${i <= index ? ' · ' + run.alerts[i].title : ''}`;
     li.setAttribute('aria-label', li.title);
     li.textContent = i < index ? { correct: '✓', wrong: '×', missed: '–' }[run.results[i].outcome] : i + 1;
     if (i < index) li.classList.add(run.results[i].outcome);
   });
-  $('alert-source').textContent = alert.chain ? `Zincirleme olay · ${alert.source}` : alert.source;
+  $('alert-source').textContent = alert.chain ? `${T.chain} · ${alert.source}` : alert.source;
   document.querySelector('.alert-card').classList.toggle('chain', Boolean(alert.chain));
   $('alert-title').textContent = alert.title;
   $('alert-context').textContent = alert.context;
@@ -105,6 +106,10 @@ function next() {
   $('log').append(...entries);
   $('log').scrollTop = $('log').scrollHeight;
   document.querySelector('.mission').scrollTop = 0;
+  $('clues').replaceChildren();
+  for (const button of document.querySelectorAll('[data-tool]')) button.disabled = false;
+  Sound.play('alarm');
+  ticked = null;
   started = Date.now();
   tick();
   timer = setInterval(tick, 200);
@@ -120,7 +125,7 @@ function createMap() {
     image.src = `assets/${id}.webp`;
     room.append(image);
     const caption = el('div', undefined, 'caption');
-    caption.append(el('strong', ROOMS[id]), el('span'));
+    caption.append(el('strong', T.rooms[id]), el('span'));
     li.append(room, caption);
     return li;
   }));
@@ -141,26 +146,44 @@ function drawMap(alert) {
     if (li.className === status) continue;
     li.className = status;
     li.querySelector('.caption span').textContent =
-      [state[id] && STATE[state[id]], now && STATE.active].filter(Boolean).join(', ') || STATE.calm;
+      [state[id] && T.state[state[id]], now && T.state.active].filter(Boolean).join(', ') || T.state.calm;
   }
 }
 
 function tick() {
   const { limit } = Engine.LEVELS[run.level];
-  const left = limit - (Date.now() - started) / 1000;
+  const left = limit - (Date.now() - started) / 1000 - run.used.length * Engine.TOOL_COST;
   $('time').textContent = Math.max(0, Math.ceil(left));
   $('time-bar').value = Math.max(0, left);
   $('game').classList.toggle('urgent', left <= limit / 4);
   $('time-bar').classList.toggle('urgent', left <= limit / 4);
-  if (left <= 0) answer(null);
+  if (left <= 0) return answer(null);
+  const second = Math.ceil(left);
+  if (left <= limit / 4 && second !== ticked) { ticked = second; Sound.play('tick'); }
 }
 
 function answer(action) {
   clearInterval(timer);
   run = Engine.decide(run, action, (Date.now() - started) / 1000);
-  setFeedback(run.results[run.results.length - 1]);
+  const result = run.results[run.results.length - 1];
+  setFeedback(result);
   next();
+  Sound.play(result.outcome === 'correct' ? 'correct' : 'wrong');
 }
+
+function inspect(tool) {
+  const alert = Engine.current(run);
+  if (!alert || run.used.includes(tool)) return;
+  run = Engine.investigate(run, tool);
+  document.querySelector(`[data-tool="${tool}"]`).disabled = true;
+  const li = el('li');
+  li.append(el('b', T.tools[tool]), ` ${alert.clues[Engine.TOOLS.indexOf(tool)]}`);
+  $('clues').append(li);
+  Sound.play('tool');
+  tick();
+}
+
+const bestKey = (id, lvl) => `best-${id}-${lvl}`;
 
 function showScore(score) {
   const startTime = performance.now();
@@ -172,51 +195,135 @@ function showScore(score) {
   update(startTime);
 }
 
-function finish() {
-  const r = Engine.report(run);
-  const verdict = r.lost ? `Saldırı yayıldı, vardiya kaybedildi.${r.unseen ? ` ${r.unseen} uyarıya sıra gelmedi.` : ''}`
-    : r.damage === 0 ? 'Saldırı hiç yayılmadan vardiyayı tamamladın.' : `Vardiya tamamlandı. Yayılma %${r.damage}.`;
-  $('report-summary').textContent = `${Engine.LEVELS[run.level].label} seviye. ${verdict} ${r.correct} doğru, ${r.wrong} yanlış, ${r.missed} kaçırıldı.`;
+function renderReport() {
+  const r = lastReport.report;
+  const verdict = r.lost ? T.lost(r.unseen) : r.damage === 0 ? T.clean : T.done(r.damage);
+  $('report-summary').textContent = `${T.levelName(T.levels[lastReport.level])}. ${verdict} ${T.counts(r)}`;
+  $('new-best').hidden = !lastReport.newBest;
+  // Rapor dil değiştirince de çevrilsin diye uyarılar kimliğinden yeniden bulunur.
+  const byId = new Map(localized().flatMap((s) => [...s.alerts, ...Object.values(s.follows)]).map((a) => [a.id, a]));
+  r.results = r.results.map((x) => ({ ...x, alert: byId.get(x.alert.id) }));
   $('report-list').replaceChildren(...r.results.map((x) => {
     const li = el('li', undefined, x.outcome);
     li.append(
-      el('strong', `${OUTCOME[x.outcome]}: ${x.alert.chain ? 'Zincirleme · ' : ''}${x.alert.title}`),
-      el('p', `Senin kararın: ${x.action ? LABEL[x.action] : 'yok'} · Doğrusu: ${LABEL[x.alert.answer]}`),
+      el('strong', `${T.outcomes[x.outcome]}: ${x.alert.chain ? `${T.chainShort} · ` : ''}${x.alert.title}`),
+      el('p', `${T.yours}: ${x.action ? T.actions[x.action] : T.none} · ${T.right}: ${T.actions[x.alert.answer]}`),
       el('p', x.alert.why),
     );
+    if (x.used.length) li.append(el('p', `${T.looked}: ${x.used.map((tool) => T.tools[tool]).join(', ')}`, 'looked'));
+    if (x.alert.mitre) {
+      const link = el('a', `MITRE ${x.alert.mitre.id} · ${x.alert.mitre.name}`, 'mitre');
+      link.href = `https://attack.mitre.org/techniques/${x.alert.mitre.id.replace('.', '/')}/`;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      li.append(link);
+    }
     return li;
   }));
+}
+
+function finish() {
+  const r = Engine.report(run);
+  const key = bestKey(run.scenario.id, run.level);
+  const previous = store.get(key);
+  const newBest = previous !== null && r.score > Number(previous);
+  if (previous === null || newBest) store.set(key, r.score);
+  lastReport = { report: r, level: run.level, scenarioId: run.scenario.id, newBest };
+  renderReport();
   show('report');
   showScore(r.score);
 }
 
-$('scenario-list').replaceChildren(...Scenarios.map((s) => {
-  const button = el('button', undefined, 'scenario');
-  button.type = 'button';
-  button.classList.add(`scenario-${s.id}`);
-  const cover = el('img');
-  cover.src = `assets/${s.id}.webp`;
-  cover.alt = '';
-  button.append(cover, el('strong', s.title), el('span', s.brief), el('b', 'Bu senaryoyu oyna'));
-  button.addEventListener('click', () => start(s));
-  return button;
-}));
-$('levels').append(...Object.entries(Engine.LEVELS).map(([id, l]) => {
-  const label = el('label');
-  const input = el('input');
-  Object.assign(input, { type: 'radio', name: 'level', value: id, checked: id === level });
-  input.addEventListener('change', () => { level = id; });
-  const count = Scenarios[0].alerts.filter((a) => a.level <= l.max).length;
-  label.append(input, el('strong', l.label), el('span', `${count} uyarı · ${l.limit} sn`));
-  return label;
-}));
+function download() {
+  const scenario = localized().find((s) => s.id === lastReport.scenarioId);
+  const html = Report.exportHtml(lastReport.report, { lang, scenario: scenario.title, level: T.levels[lastReport.level] });
+  const link = el('a');
+  link.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  link.download = `${lang === 'tr' ? 'olay-raporu' : 'incident-report'}-${scenario.id}.html`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+const localized = () => Extras.localize(Scenarios, lang);
+
+function renderMenu() {
+  $('scenario-list').replaceChildren(...localized().map((s) => {
+    const button = el('button', undefined, 'scenario');
+    button.type = 'button';
+    button.classList.add(`scenario-${s.id}`);
+    const cover = el('img');
+    cover.src = `assets/${s.id}.webp`;
+    cover.alt = '';
+    button.append(cover, el('strong', s.title), el('span', s.brief));
+    const best = store.get(bestKey(s.id, level));
+    if (best !== null) button.append(el('em', `${T.best}: ${best}`, 'best'));
+    button.append(el('b', T.play));
+    button.addEventListener('click', () => start(s));
+    return button;
+  }));
+}
+
+function renderLevels() {
+  const legend = el('legend', T.difficulty);
+  $('levels').replaceChildren(legend, ...Object.entries(Engine.LEVELS).map(([id, l]) => {
+    const label = el('label');
+    const input = el('input');
+    Object.assign(input, { type: 'radio', name: 'level', value: id, checked: id === level });
+    input.addEventListener('change', () => { level = id; renderMenu(); });
+    const count = Scenarios[0].alerts.filter((a) => a.level <= l.max).length;
+    label.append(input, el('strong', T.levels[id]), el('span', `${count} ${T.alerts} · ${l.limit} ${T.sec}`));
+    return label;
+  }));
+}
+
+function renderSound() {
+  $('sound').textContent = Sound.muted ? T.soundOff : T.soundOn;
+  $('sound').setAttribute('aria-pressed', String(!Sound.muted));
+}
+
+function applyLanguage() {
+  T = I18N[lang];
+  document.documentElement.lang = lang;
+  document.title = T.appTitle;
+  for (const node of document.querySelectorAll('[data-t]')) node.textContent = T[node.dataset.t];
+  for (const node of document.querySelectorAll('[data-action] span')) node.textContent = T.actions[node.parentElement.dataset.action];
+  for (const node of document.querySelectorAll('[data-tool] span')) node.textContent = T.tools[node.parentElement.dataset.tool];
+  for (const node of document.querySelectorAll('[data-t-state]')) node.textContent = T.state[node.dataset.tState];
+  $('tool-cost').textContent = T.costs(Engine.TOOL_COST);
+  $('help-body').replaceChildren(...T.help.map((line, i) => {
+    const node = el(i === 0 || i >= 5 ? (i === 6 ? 'small' : 'p') : 'li');
+    node.innerHTML = line; // metin yalnız i18n.js'ten gelir
+    return node;
+  }));
+  $('lang').textContent = T.langButton;
+  $('lang').setAttribute('aria-label', T.langLabel);
+  $('time-bar').setAttribute('aria-label', T.timeLeft);
+  document.querySelector('dialog form button').setAttribute('aria-label', T.close);
+  renderSound();
+  renderLevels();
+  renderMenu();
+  createMap();
+  if (lastReport) renderReport();
+}
+
 document.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => answer(b.dataset.action)));
+document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => inspect(b.dataset.tool)));
 document.addEventListener('keydown', (e) => {
+  if ($('game').hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const action = { 1: 'isolate', 2: 'block', 3: 'ignore' }[e.key];
-  if (action && !$('game').hidden && !e.repeat) answer(action);
+  const tool = { q: 'intel', w: 'user', e: 'history' }[e.key.toLowerCase()];
+  if (action) answer(action);
+  else if (tool) inspect(tool);
 });
 $('begin').addEventListener('click', () => show('menu'));
-$('again').addEventListener('click', () => show('menu'));
+$('again').addEventListener('click', () => { renderMenu(); show('menu'); });
+$('download').addEventListener('click', download);
+$('sound').addEventListener('click', () => { Sound.toggle(); renderSound(); });
+$('lang').addEventListener('click', () => {
+  lang = lang === 'tr' ? 'en' : 'tr';
+  store.set('lang', lang);
+  applyLanguage();
+});
 document.querySelector('.how').addEventListener('click', () => document.querySelector('dialog').showModal());
-createMap();
+applyLanguage();
 show('intro');

@@ -15,25 +15,23 @@
           <path d="M11 21v-6m7 12V10m7 11v-8" stroke-width="3.6" stroke-linecap="square"/>
         </g>
       </svg>
-      <h1>Siber Olay Müdahale Simülatörü</h1>
+      <h1 data-t="appTitle"></h1>
       <button type="button" class="how" aria-label="Nasıl oynanır?" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.1 2.5Q12 12.2 12 14m0 2.7v.1"/></svg>
-        <span>Nasıl oynanır?</span>
+        <span data-t="how"></span>
       </button>
     </div>
   </header>
   <dialog aria-labelledby="help-title">
     <form method="dialog"><button aria-label="Kapat">×</button></form>
-    <h2 id="help-title">Nasıl oynanır?</h2>
-    <p>Zorluk seviyeni seç. Senaryoya tıkladığında süre başlar. Her uyarıda olay kayıtlarını incele ve süre dolmadan karar ver.</p>
-    <ul>
-      <li><b>1 · İzole et</b> Etkilenen cihazı veya hesabı ağdan ayır.</li>
-      <li><b>2 · Engelle</b> Tehdidin geldiği adresi veya alan adını engelle.</li>
-      <li><b>3 · Yok say</b> İşlem zararsızsa müdahale etme.</li>
-    </ul>
-    <p>Yanlış kararlar ve kaçırdığın tehditler saldırının yayılmasına yol açabilir. Yayılma %100’e ulaşırsa vardiyayı kaybedersin.</p>
-    <small>Tüm olaylar ve veriler kurgudur.</small>
+    <h2 id="help-title" data-t="how"></h2>
+    <div id="help-body"></div>
   </dialog>
+
+  <div class="tools">
+    <button type="button" id="sound"></button>
+    <button type="button" id="lang"></button>
+  </div>
 
   <main class="wrap">
     <section id="intro" aria-labelledby="intro-title">
@@ -41,12 +39,12 @@
       <div class="opening">
         <div class="byline">
           <svg class="brand" viewBox="0 0 36 40" aria-hidden="true"><use href="#shield"/></svg>
-          Siber Olay Müdahale Simülatörü
+          <span data-t="appTitle"></span>
         </div>
-        <h1 id="intro-title">Gece nöbeti</h1>
-        <p>Şehir uyurken şirket ağında ilk alarm çalıyor. Gün doğana kadar saldırının izini sürmek ve ağı korumak sana düşüyor.</p>
+        <h1 id="intro-title" data-t="night"></h1>
+        <p data-t="opening"></p>
         <button id="begin" type="button" autofocus>
-          Nöbete başla
+          <span data-t="begin"></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
         </button>
       </div>
@@ -54,11 +52,11 @@
 
     <section id="menu" hidden>
       <div class="intro">
-        <h2>Gece nöbeti</h2>
-        <p>Şirketin ağı bu gece sana emanet. Kayıtları incele, tehditleri ayırt et ve saldırı yayılmadan müdahale et.</p>
-        <fieldset id="levels"><legend>Zorluk seviyesi</legend></fieldset>
+        <h2 data-t="night"></h2>
+        <p data-t="menuText"></p>
+        <fieldset id="levels"></fieldset>
       </div>
-      <h3 class="selection">Senaryonu seç</h3>
+      <h3 class="selection" data-t="pick"></h3>
       <div id="scenario-list"></div>
     </section>
 
@@ -68,11 +66,11 @@
           <div class="game-title"><h2 id="scenario-title"></h2><p id="brief"></p></div>
           <p id="level-name"></p>
           <div class="damage">
-            <label for="damage">Saldırının yayılması</label>
+            <label for="damage" data-t="spreadLabel"></label>
             <b id="damage-text">%0</b>
             <progress id="damage" max="100" value="0"></progress>
           </div>
-          <div class="score-chip"><span>Puan</span><b id="score">0</b></div>
+          <div class="score-chip"><span data-t="score"></span><b id="score">0</b></div>
         </div>
         <article class="alert-card">
           <div class="alert-top">
@@ -80,7 +78,7 @@
             <span id="alert-source"></span>
             <div class="timer-readout">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 7v5l3 1m3-8 2-2"/></svg>
-              <b id="time">45</b> sn
+              <b id="time">45</b> <span data-t="sec"></span>
             </div>
           </div>
           <progress id="time-bar" aria-label="Kalan süre"></progress>
@@ -88,15 +86,15 @@
           <p id="alert-context"></p>
         </article>
         <section class="log-panel">
-          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Olay kayıtları</h3>
+          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg><span data-t="logs"></span></h3>
           <ul id="log" tabindex="0" aria-label="Olay kayıtları"></ul>
         </section>
         <section class="network">
           <div class="map-header">
-            <h3>Ağ haritası</h3>
+            <h3 data-t="map"></h3>
             <div class="map-legend">
-              <span class="calm">Sakin</span><span class="active">Uyarı</span>
-              <span class="contained">Korundu</span><span class="breached">Sızıldı</span>
+              <span class="calm" data-t-state="calm"></span><span class="active" data-t-state="active"></span>
+              <span class="contained" data-t-state="contained"></span><span class="breached" data-t-state="breached"></span>
             </div>
           </div>
           <div class="stage">
@@ -112,16 +110,25 @@
           </div>
         </section>
         <aside class="queue-panel">
-          <h3>Uyarı kuyruğu <span class="position"></span></h3>
+          <h3><span data-t="queue"></span> <span class="position"></span></h3>
           <ol id="queue"></ol>
         </aside>
       </div>
       <section class="decision-panel">
-        <h3>Nasıl müdahale edeceksin?</h3>
+        <div class="investigate">
+        <h3><span data-t="investigate"></span> <small id="tool-cost"></small></h3>
+        <div id="tools">
+          <button type="button" data-tool="intel"><span></span> <kbd>Q</kbd></button>
+          <button type="button" data-tool="user"><span></span> <kbd>W</kbd></button>
+          <button type="button" data-tool="history"><span></span> <kbd>E</kbd></button>
+        </div>
+        <ul id="clues" aria-live="polite"></ul>
+      </div>
+      <h3 data-t="decide"></h3>
         <div id="actions">
-          <button type="button" data-action="isolate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg> İzole et <kbd>1</kbd></button>
-          <button type="button" data-action="block"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg> Engelle <kbd>2</kbd></button>
-          <button type="button" data-action="ignore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M9 5.5a12 12 0 0 1 13 6.5l-3 4M5 8l-3 4q6 9 14 6M10 10a3 3 0 0 0 4 4"/></svg> Yok say <kbd>3</kbd></button>
+          <button type="button" data-action="isolate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg> <span></span> <kbd>1</kbd></button>
+          <button type="button" data-action="block"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg> <span></span> <kbd>2</kbd></button>
+          <button type="button" data-action="ignore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M9 5.5a12 12 0 0 1 13 6.5l-3 4M5 8l-3 4q6 9 14 6M10 10a3 3 0 0 0 4 4"/></svg> <span></span> <kbd>3</kbd></button>
         </div>
         <p id="feedback" role="status"></p>
       </section>
@@ -129,16 +136,22 @@
 
     <section id="report" hidden>
       <div class="result">
-        <h2>Olay raporu</h2>
-        <p>Puan <b id="report-score"></b></p>
+        <h2 data-t="reportTitle"></h2>
+        <p><span data-t="score"></span> <b id="report-score"></b></p>
+        <p id="new-best" data-t="newBest" hidden></p>
         <p id="report-summary"></p>
       </div>
       <ol id="report-list"></ol>
-      <button type="button" id="again">Senaryolara dön</button>
+      <button type="button" id="download" data-t="download"></button>
+      <button type="button" id="again" data-t="again"></button>
     </section>
   </main>
   <script src="engine.js"></script>
   <script src="scenarios.js"></script>
+  <script src="extras.js"></script>
+  <script src="report.js"></script>
+  <script src="i18n.js"></script>
+  <script src="sound.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

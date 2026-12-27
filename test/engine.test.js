@@ -111,3 +111,61 @@ test('senaryolarda her tehdit yerinin devam olayı var', () => {
     }
   }
 });
+
+// İnceleme, içerik eksiksizliği, MITRE, rapor çıktısı
+const E2 = require('../engine.js');
+const S2 = require('../scenarios.js');
+const { localize } = require('../extras.js');
+const { exportHtml } = require('../report.js');
+const assert2 = require('node:assert');
+const test2 = require('node:test');
+const everyAlert = (s) => [...s.alerts, ...Object.values(s.follows)];
+
+test2('inceleme süre yer, aynı araç iki kez yazılmaz', () => {
+  let run = E2.createRun(localize(S2, 'tr')[0], 'hard');
+  run = E2.investigate(E2.investigate(run, 'intel'), 'intel');
+  assert2.deepStrictEqual(run.used, ['intel']);
+  const done = E2.decide(run, run.alerts[0].answer, 2);
+  assert2.strictEqual(done.results[0].points, Math.round((100 + 18 - 2 - E2.TOOL_COST) * 2));
+  assert2.deepStrictEqual(done.results[0].used, ['intel']);
+  assert2.deepStrictEqual(done.used, []);
+});
+
+test2('inceleme süreyi doldurursa uyarı kaçar', () => {
+  let run = E2.createRun(localize(S2, 'tr')[0], 'hard');
+  for (const tool of E2.TOOLS) run = E2.investigate(run, tool);
+  assert2.strictEqual(E2.decide(run, run.alerts[0].answer, 4).results[0].outcome, 'missed');
+});
+
+test2('iki dilde her uyarının üç ipucu ve metni eksiksiz', () => {
+  const tr = localize(S2, 'tr');
+  const en = localize(S2, 'en');
+  tr.forEach((s, i) => everyAlert(s).forEach((a, j) => {
+    const b = everyAlert(en[i])[j];
+    for (const x of [a, b]) {
+      assert2.strictEqual(x.clues.length, 3, x.id);
+      assert2.ok([x.title, x.context, x.why, x.source, ...x.clues].every(Boolean), x.id);
+    }
+    assert2.strictEqual(b.logs.length, a.logs.length, a.id);
+    assert2.notStrictEqual(b.title, a.title, a.id);
+    assert2.strictEqual(b.answer, a.answer, a.id);
+  }));
+});
+
+test2('her tehditte MITRE numarası var, zararsızda yok', () => {
+  localize(S2, 'en').forEach((s) => everyAlert(s).forEach((a) => {
+    if (a.answer === 'ignore') assert2.strictEqual(a.mitre, undefined, a.id);
+    else assert2.match(a.mitre.id, /^T\d{4}(\.\d{3})?$/, a.id);
+  }));
+});
+
+test2('rapor çıktısı HTML kaçışlı ve karar, MITRE, öneri içerir', () => {
+  let run = E2.createRun(localize(S2, 'en')[0], 'easy');
+  run = E2.decide(run, 'ignore', 3);
+  run.results[0].alert = { ...run.results[0].alert, title: '<script>x</script>' };
+  const html = exportHtml(E2.report(run), { lang: 'en', scenario: 'A & B', level: 'Easy' });
+  assert2.ok(!html.includes('<script>x'));
+  assert2.ok(html.includes('A &amp; B'));
+  assert2.ok(html.includes('T1566.001'));
+  assert2.ok(html.includes('Next time'));
+});
