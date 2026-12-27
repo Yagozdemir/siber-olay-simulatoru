@@ -11,16 +11,18 @@
   <main class="workspace">
     <section id="menu" class="menu-screen">
       <h2>Vardiya kontrolü</h2>
-      <p>Nöbetçi güvenlik operatörüsün. Her uyarı için 40 saniyen var: <b>izole et</b> (cihazı ya da hesabı ayır), <b>engelle</b> (kaynağı kes) ya da <b>yok say</b> (zararsız). Tüm veriler kurgudur.</p>
+      <p>Nöbetçi güvenlik operatörüsün. Her uyarıda üç seçeneğin var: <b>izole et</b> (cihazı ya da hesabı ayır), <b>engelle</b> (kaynağı kes) ya da <b>yok say</b> (zararsız). Yanlışların saldırıyı yayar; yayılma %100 olursa vardiya biter. Tüm veriler kurgudur.</p>
+      <fieldset id="levels"><legend>Zorluk seviyesi</legend></fieldset>
       <div id="scenario-list" class="scenario-grid"></div>
     </section>
 
     <section id="game" class="game-screen" hidden>
-      <div class="game-heading"><div><h2 id="scenario-title"></h2><p id="brief"></p></div><div class="score-chip"><span>Toplam puan</span><b id="score">0</b></div></div>
+      <div class="game-heading"><div><h2 id="scenario-title"></h2><p id="brief"></p></div><p class="level-name" id="level-name"></p><div class="damage"><label for="damage">Saldırının yayılması</label><progress id="damage" max="100" value="0"></progress><b id="damage-text">%0</b></div><div class="score-chip"><span>Toplam puan</span><b id="score">0</b></div></div>
       <div class="game-grid">
         <aside class="queue-panel panel"><h3>Uyarı kuyruğu</h3><ol id="queue"></ol></aside>
+        <section class="network panel"><h3>Ağ haritası</h3><ul id="map"></ul></section>
         <div class="incident-column">
-          <article class="alert-card panel"><div class="timer-readout"><span>Kalan süre</span><b id="time">40</b><small>saniye</small></div><progress id="time-bar"></progress><div class="alert-content"><small id="alert-source"></small><h3 id="alert-title"></h3><p class="alert-hint">Kaynak ve olay ayrıntılarını inceleyip müdahale kararını ver.</p></div></article>
+          <article class="alert-card panel"><div class="timer-readout"><span>Kalan süre</span><b id="time">40</b><small>saniye</small></div><progress id="time-bar"></progress><div class="alert-content"><small id="alert-source"></small><h3 id="alert-title"></h3><p class="alert-hint" id="alert-context"></p></div></article>
           <section class="decision-panel"><h3>Nasıl müdahale edeceksin?</h3><p class="key-hint">Tuşlar: 1, 2 ve 3</p><div id="actions">
             <button type="button" data-action="isolate"><span aria-hidden="true">⊘</span> İzole et <kbd>1</kbd></button>
             <button type="button" data-action="block"><span aria-hidden="true">■</span> Engelle <kbd>2</kbd></button>

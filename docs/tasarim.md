@@ -5,9 +5,10 @@
 
 ## İlk sürüm
 - 3 senaryo: kimlik avı e-postası, şüpheli giriş denemesi, bir cihazda zararlı yazılım belirtisi.
-- Senaryo başına 5 uyarı; bazıları zararsızdır (doğru cevap "yok say").
-- Her uyarıda 40 saniye ve üç karar: izole et, engelle, yok say.
-- Puan: doğru karar 100 + kalan saniye; yanlış -50; süre dolarsa 0.
+- Üç zorluk: kolay 5 uyarı (45 sn), orta 7 (30 sn), zor 9 (18 sn); bazı uyarılar zararsızdır (doğru cevap "yok say").
+- Her uyarıda üç karar: izole et, engelle, yok say.
+- Puan: doğru karar (100 + kalan saniye) x çarpan (1, 1,5, 2); yanlış -50; süre dolarsa 0.
+- Yayılma: yanlış +20, kaçan tehdit +25, gereksiz müdahale +10; 100 olunca vardiya biter.
 - Sonda rapor: her uyarıda ne seçildiği, doğrusu ve nedeni.
 
 ## Yaklaşımlar

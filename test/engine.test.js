@@ -1,50 +1,66 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { ACTIONS, LIMIT, createRun, current, decide, report } = require('../engine.js');
+const { ACTIONS, LEVELS, createRun, current, decide, report } = require('../engine.js');
 const scenarios = require('../scenarios.js');
 
 const sample = {
   id: 's', title: 'S',
   alerts: [
-    { title: 'a', answer: 'isolate', why: 'x' },
-    { title: 'b', answer: 'ignore', why: 'y' },
+    { title: 'a', answer: 'isolate', level: 1 },
+    { title: 'b', answer: 'ignore', level: 1 },
+    { title: 'c', answer: 'block', level: 2 },
+    { title: 'd', answer: 'block', level: 3 },
   ],
 };
+const titles = (run) => run.alerts.map((a) => a.title).join('');
 
-test('doğru karar 100 + kalan saniye verir', () => {
-  const run = decide(createRun(sample), 'isolate', 10);
-  assert.strictEqual(run.score, 100 + LIMIT - 10);
-  assert.strictEqual(current(run).title, 'b');
+test('seviye yükseldikçe süre kısalır, uyarı artar', () => {
+  assert.ok(LEVELS.easy.limit > LEVELS.medium.limit && LEVELS.medium.limit > LEVELS.hard.limit);
+  assert.strictEqual(titles(createRun(sample, 'easy')), 'ab');
+  assert.strictEqual(titles(createRun(sample, 'medium')), 'abc');
+  assert.strictEqual(titles(createRun(sample, 'hard')), 'abcd');
 });
 
-test('yanlış karar 50 puan düşürür', () => {
-  assert.strictEqual(decide(createRun(sample), 'block', 1).score, -50);
+test('doğru karar: (100 + kalan saniye) x seviye çarpanı', () => {
+  assert.strictEqual(decide(createRun(sample, 'easy'), 'isolate', 10).score, 100 + LEVELS.easy.limit - 10);
+  assert.strictEqual(decide(createRun(sample, 'hard'), 'isolate', 0).score, (100 + LEVELS.hard.limit) * LEVELS.hard.multiplier);
 });
 
-test('süre dolunca karar kaçırılmış sayılır', () => {
-  const run = decide(createRun(sample), 'isolate', LIMIT);
-  assert.strictEqual(run.score, 0);
-  assert.strictEqual(run.results[0].outcome, 'missed');
-  assert.strictEqual(decide(createRun(sample), null, 5).results[0].outcome, 'missed');
+test('yanlış ve kaçan karar yayılmayı artırır', () => {
+  const wrong = decide(createRun(sample, 'easy'), 'block', 1);
+  assert.deepStrictEqual([wrong.score, wrong.damage], [-50, 20]);
+  const missed = decide(createRun(sample, 'medium'), 'isolate', LEVELS.medium.limit);
+  assert.deepStrictEqual([missed.results[0].outcome, missed.damage], ['missed', 25]);
 });
 
-test('rapor doğru, yanlış ve kaçanı sayar; bitince karar alınmaz', () => {
-  let run = decide(createRun(sample), 'isolate', 0);
-  run = decide(run, 'block', 0);
+test('zararsız uyarıda gereksiz müdahale az, beklemek hiç hasar vermez', () => {
+  const run = decide(createRun(sample, 'easy'), 'isolate', 0);
+  assert.strictEqual(decide(run, 'block', 0).damage, 10);
+  assert.strictEqual(decide(run, null, 0).damage, 0);
+});
+
+test('yayılma 100 olunca vardiya biter', () => {
+  const threats = { alerts: Array.from({ length: 6 }, () => ({ answer: 'block', level: 1 })) };
+  let run = createRun(threats, 'easy');
+  for (let i = 0; i < 4; i++) run = decide(run, null, 0);
   assert.strictEqual(current(run), null);
   assert.strictEqual(decide(run, 'block', 0), run);
   const r = report(run);
-  assert.deepStrictEqual([r.correct, r.wrong, r.missed, r.total], [1, 1, 0, 2]);
+  assert.deepStrictEqual([r.lost, r.damage, r.missed, r.unseen], [true, 100, 4, 2]);
 });
 
-test('3 senaryo, her biri 5 tam uyarı ve en az bir zararsız', () => {
+test('3 senaryo; kolay 5, orta 7, zor 9 uyarı ve alanlar tam', () => {
   assert.strictEqual(scenarios.length, 3);
   for (const s of scenarios) {
-    assert.strictEqual(s.alerts.length, 5, s.id);
-    assert.ok(s.alerts.some((a) => a.answer === 'ignore'), s.id);
+    for (const [level, count] of [['easy', 5], ['medium', 7], ['hard', 9]]) {
+      const { alerts } = createRun(s, level);
+      assert.strictEqual(alerts.length, count, `${s.id} ${level}`);
+      assert.ok(alerts.some((a) => a.answer === 'ignore'), s.id);
+    }
     for (const a of s.alerts) {
       assert.ok(ACTIONS.includes(a.answer), a.title);
-      assert.ok(a.title && a.source && a.why && a.logs.length, a.title);
+      assert.ok(a.title && a.source && a.why && a.context && a.logs.length, a.title);
+      assert.ok(scenarios.nodes[a.node], a.title);
     }
   }
 });

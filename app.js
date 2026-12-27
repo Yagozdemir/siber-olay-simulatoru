@@ -2,7 +2,8 @@
 const $ = (id) => document.getElementById(id);
 const LABEL = { isolate: 'İzole et', block: 'Engelle', ignore: 'Yok say' };
 const OUTCOME = { correct: 'Doğru', wrong: 'Yanlış', missed: 'Kaçırıldı' };
-let run, started, timer;
+const STATE = { calm: 'Sakin', active: 'Uyarı', contained: 'Korundu', breached: 'Sızıldı' };
+let run, started, timer, level = 'easy';
 
 function flash(node, className) {
   node.classList.remove(className);
@@ -23,11 +24,13 @@ function show(screen) {
 }
 
 function start(scenario) {
-  run = Engine.createRun(scenario);
+  run = Engine.createRun(scenario, level);
+  $('level-name').textContent = `${Engine.LEVELS[level].label} seviye`;
+  $('time-bar').max = Engine.LEVELS[level].limit;
   $('scenario-title').textContent = scenario.title;
   $('brief').textContent = scenario.brief;
   $('log').replaceChildren();
-  $('queue').replaceChildren(...scenario.alerts.map((_, i) => el('li', `Uyarı ${i + 1}`)));
+  $('queue').replaceChildren(...run.alerts.map((_, i) => el('li', `Uyarı ${i + 1}`)));
   show('game');
   next();
 }
@@ -37,6 +40,9 @@ function next() {
   const previousScore = $('score').textContent;
   $('score').textContent = run.score;
   if (previousScore !== String(run.score)) flash(document.querySelector('.score-chip'), 'score-flash');
+  drawMap(alert);
+  $('damage').value = run.damage;
+  $('damage-text').textContent = `%${run.damage}`;
   if (!alert) return finish();
   const index = run.results.length;
   [...$('queue').children].forEach((li, i) => {
@@ -45,6 +51,7 @@ function next() {
   });
   $('alert-source').textContent = alert.source;
   $('alert-title').textContent = alert.title;
+  $('alert-context').textContent = alert.context;
   flash(document.querySelector('.alert-card'), 'alert-flash');
   const entries = [el('li', `--- ${alert.source} ---`, 'sep'), ...alert.logs.map((line) => el('li', line))];
   entries.forEach((entry) => entry.classList.add('log-flash'));
@@ -55,12 +62,30 @@ function next() {
   timer = setInterval(tick, 200);
 }
 
+// Sızılan yer sızılmış kalır; korunan yer sonradan sızılabilir.
+function drawMap(alert) {
+  const state = {};
+  for (const { alert: a, outcome } of run.results) {
+    if (a.answer === 'ignore' || state[a.node] === 'breached') continue;
+    state[a.node] = outcome === 'correct' ? 'contained' : 'breached';
+  }
+  $('map').replaceChildren(...Object.entries(Scenarios.nodes).map(([id, name]) => {
+    const now = alert && alert.node === id;
+    const li = el('li', undefined, `${state[id] || 'calm'}${now ? ' active' : ''}`);
+    li.dataset.node = id;
+    const label = [state[id] && STATE[state[id]], now && STATE.active].filter(Boolean).join(', ') || STATE.calm;
+    li.append(el('strong', name), el('span', label));
+    return li;
+  }));
+}
+
 function tick() {
-  const left = Engine.LIMIT - (Date.now() - started) / 1000;
+  const { limit } = Engine.LEVELS[run.level];
+  const left = limit - (Date.now() - started) / 1000;
   $('time').textContent = Math.max(0, Math.ceil(left));
   $('time-bar').value = Math.max(0, left);
-  $('game').classList.toggle('urgent', left <= 10);
-  $('time-bar').classList.toggle('urgent', left <= 10);
+  $('game').classList.toggle('urgent', left <= limit / 4);
+  $('time-bar').classList.toggle('urgent', left <= limit / 4);
   if (left <= 0) answer(null);
 }
 
@@ -73,7 +98,9 @@ function answer(action) {
 function finish() {
   const r = Engine.report(run);
   $('report-score').textContent = r.score;
-  $('report-summary').textContent = `${r.total} uyarı: ${r.correct} doğru, ${r.wrong} yanlış, ${r.missed} kaçırıldı.`;
+  const verdict = r.lost ? `Saldırı yayıldı, vardiya erken bitti. ${r.unseen} uyarıya sıra gelmedi.`
+    : r.damage === 0 ? 'Temiz vardiya: saldırı hiç yayılamadı.' : `Vardiya tamamlandı; yayılma %${r.damage}.`;
+  $('report-summary').textContent = `${Engine.LEVELS[run.level].label} seviye. ${verdict} ${r.correct} doğru, ${r.wrong} yanlış, ${r.missed} kaçırıldı.`;
   $('report-list').replaceChildren(...r.results.map((x) => {
     const li = el('li', undefined, x.outcome);
     li.append(
@@ -93,7 +120,15 @@ $('scenario-list').replaceChildren(...Scenarios.map((s) => {
   button.addEventListener('click', () => start(s));
   return button;
 }));
-$('time-bar').max = Engine.LIMIT;
+$('levels').append(...Object.entries(Engine.LEVELS).map(([id, l]) => {
+  const label = el('label');
+  const input = el('input');
+  Object.assign(input, { type: 'radio', name: 'level', value: id, checked: id === level });
+  input.addEventListener('change', () => { level = id; });
+  const count = Scenarios[0].alerts.filter((a) => a.level <= l.max).length;
+  label.append(input, el('strong', l.label), el('span', `${count} uyarı, uyarı başına ${l.limit} saniye`));
+  return label;
+}));
 document.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => answer(b.dataset.action)));
 document.addEventListener('keydown', (e) => {
   const action = { 1: 'isolate', 2: 'block', 3: 'ignore' }[e.key];

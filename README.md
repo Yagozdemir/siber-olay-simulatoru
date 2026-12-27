@@ -1,10 +1,11 @@
 # Siber Olay Müdahale Simülatörü
 
-Tarayıcıda oynanan bir eğitim oyunu. Nöbetçi güvenlik operatörüsün: uyarıyı ve kayıtları okuyup 40 saniye içinde **izole et**, **engelle** ya da **yok say** kararını veriyorsun.
+Tarayıcıda oynanan bir eğitim oyunu. Nöbetçi güvenlik operatörüsün: uyarıyı ve kayıtları okuyup süre dolmadan **izole et**, **engelle** ya da **yok say** kararını veriyorsun.
 
 ## Neler var
 - 3 senaryo: kimlik avı e-postası, şüpheli giriş denemesi, zararlı yazılım belirtisi
-- Senaryo başına 5 uyarı; bir kısmı bilerek zararsız
+- Üç zorluk: kolay (5 uyarı, 45 sn), orta (7 uyarı, 30 sn), zor (9 uyarı, 18 sn); bir kısmı bilerek zararsız
+- Ağ haritası ve yayılma göstergesi: yanlışlar saldırıyı büyütür
 - Süre ve puan
 - Sonda her kararın doğrusunu ve nedenini gösteren olay raporu
 - Klavyeyle oynanır (1, 2, 3); telefonda da çalışacak şekilde düzenlendi

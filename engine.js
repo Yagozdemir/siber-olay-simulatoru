@@ -1,26 +1,54 @@
 // Oyun mantığı: ekrana dokunmaz; tarayıcıda da Node testinde de çalışır.
 (function (root) {
   const ACTIONS = ['isolate', 'block', 'ignore'];
-  const LIMIT = 40; // uyarı başına saniye
+  // limit: uyarı başına saniye. max: o seviyede görülen en zor uyarı.
+  const LEVELS = {
+    easy: { label: 'Kolay', limit: 45, max: 1, multiplier: 1 },
+    medium: { label: 'Orta', limit: 30, max: 2, multiplier: 1.5 },
+    hard: { label: 'Zor', limit: 18, max: 3, multiplier: 2 },
+  };
 
-  const createRun = (scenario) => ({ scenario, results: [], score: 0 });
-  const current = (run) => run.scenario.alerts[run.results.length] || null;
+  const createRun = (scenario, level = 'easy') => ({
+    scenario,
+    level,
+    alerts: scenario.alerts.filter((a) => a.level <= LEVELS[level].max),
+    results: [],
+    score: 0,
+    damage: 0, // saldırının yayılması, 0-100
+  });
+
+  const current = (run) => (run.damage >= 100 ? null : run.alerts[run.results.length] || null);
+
+  function spread(alert, outcome) {
+    if (outcome === 'correct') return 0;
+    if (alert.answer === 'ignore') return outcome === 'wrong' ? 10 : 0;
+    return outcome === 'wrong' ? 20 : 25;
+  }
 
   function decide(run, action, seconds) {
     const alert = current(run);
     if (!alert) return run;
-    const missed = !action || seconds >= LIMIT;
+    const { limit, multiplier } = LEVELS[run.level];
+    const missed = !action || seconds >= limit;
     const outcome = missed ? 'missed' : action === alert.answer ? 'correct' : 'wrong';
-    const points = outcome === 'correct' ? 100 + Math.floor(LIMIT - seconds) : outcome === 'wrong' ? -50 : 0;
-    const result = { alert, action: missed ? null : action, outcome, points };
-    return { scenario: run.scenario, results: [...run.results, result], score: run.score + points };
+    const points = outcome === 'correct' ? Math.round((100 + Math.floor(limit - seconds)) * multiplier)
+      : outcome === 'wrong' ? -50 : 0;
+    return {
+      ...run,
+      results: [...run.results, { alert, action: missed ? null : action, outcome, points }],
+      score: run.score + points,
+      damage: Math.min(100, run.damage + spread(alert, outcome)),
+    };
   }
 
   function report(run) {
     const count = (o) => run.results.filter((r) => r.outcome === o).length;
     return {
       score: run.score,
-      total: run.scenario.alerts.length,
+      damage: run.damage,
+      lost: run.damage >= 100,
+      total: run.alerts.length,
+      unseen: run.alerts.length - run.results.length,
       correct: count('correct'),
       wrong: count('wrong'),
       missed: count('missed'),
@@ -28,7 +56,7 @@
     };
   }
 
-  const api = { ACTIONS, LIMIT, createRun, current, decide, report };
+  const api = { ACTIONS, LEVELS, createRun, current, decide, report };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Engine = api;
 })(this);

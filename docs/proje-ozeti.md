@@ -7,7 +7,7 @@ Bir güvenlik uyarısı geldiğinde doğru tepkiyi seçmek, tanımları ezberlem
 IT ve siber güvenliğe yeni başlayanlar, stajyerler ve temel farkındalık eğitimi almak isteyen ekipler.
 
 ## Çözüm
-Kurulum istemeyen, birkaç dakikada biten bir tarayıcı oyunu. Oyuncu her uyarıda 40 saniye içinde üç karardan birini verir. Sonda neyi neden doğru ya da yanlış yaptığını okur.
+Kurulum istemeyen, birkaç dakikada biten bir tarayıcı oyunu. Oyuncu seçtiği zorluğa göre 45, 30 ya da 18 saniyede üç karardan birini verir. Sonda neyi neden doğru ya da yanlış yaptığını okur.
 
 ## Öne çıkanlar
 - Her uyarı tehdit değil: gereksiz müdahale de puan kaybettirir.
@@ -22,4 +22,4 @@ Düz HTML, CSS ve JavaScript. Oyun mantığı ekrandan ayrı tutuldu ve Node'un 
 Senaryolar az, bir uzman incelemesinden geçmedi ve gerçek kullanıcılarla denenmedi.
 
 ## Sıradaki adımlar
-Daha fazla senaryo, uzman geri bildirimi, zorluk seviyeleri.
+Daha fazla senaryo, uzman geri bildirimi.
