@@ -1,5 +1,7 @@
 # Siber Olay Müdahale Simülatörü
 
+**[Oyunu tarayıcıda oyna](https://yagozdemir.github.io/siber-olay-simulatoru/)**
+
 ![Gece nöbeti](docs/video-kapak.png)
 
 [48 saniyelik tanıtım videosu](docs/tanitim.mp4)
