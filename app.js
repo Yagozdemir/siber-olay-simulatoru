@@ -4,6 +4,13 @@ const LABEL = { isolate: 'İzole et', block: 'Engelle', ignore: 'Yok say' };
 const OUTCOME = { correct: 'Doğru', wrong: 'Yanlış', missed: 'Kaçırıldı' };
 let run, started, timer;
 
+function flash(node, className) {
+  node.classList.remove(className);
+  void node.offsetWidth;
+  node.classList.add(className);
+  node.addEventListener('animationend', () => node.classList.remove(className), { once: true });
+}
+
 function el(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -27,7 +34,9 @@ function start(scenario) {
 
 function next() {
   const alert = Engine.current(run);
+  const previousScore = $('score').textContent;
   $('score').textContent = run.score;
+  if (previousScore !== String(run.score)) flash(document.querySelector('.score-chip'), 'score-flash');
   if (!alert) return finish();
   const index = run.results.length;
   [...$('queue').children].forEach((li, i) => {
@@ -36,7 +45,10 @@ function next() {
   });
   $('alert-source').textContent = alert.source;
   $('alert-title').textContent = alert.title;
-  $('log').append(el('li', `--- ${alert.source} ---`, 'sep'), ...alert.logs.map((line) => el('li', line)));
+  flash(document.querySelector('.alert-card'), 'alert-flash');
+  const entries = [el('li', `--- ${alert.source} ---`, 'sep'), ...alert.logs.map((line) => el('li', line))];
+  entries.forEach((entry) => entry.classList.add('log-flash'));
+  $('log').append(...entries);
   $('log').scrollTop = $('log').scrollHeight;
   started = Date.now();
   tick();
@@ -48,6 +60,7 @@ function tick() {
   $('time').textContent = Math.max(0, Math.ceil(left));
   $('time-bar').value = Math.max(0, left);
   $('game').classList.toggle('urgent', left <= 10);
+  $('time-bar').classList.toggle('urgent', left <= 10);
   if (left <= 0) answer(null);
 }
 

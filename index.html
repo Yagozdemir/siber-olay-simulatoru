@@ -7,32 +7,32 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar"><div class="topbar-inner"><span class="brand-mark" aria-hidden="true">S</span><div><p class="eyebrow">NÖBETÇİ OPERASYON AĞI <span>•</span> SOC / 07</p><h1>Siber Olay Müdahale Simülatörü</h1></div><span class="system-state"><i></i> SİSTEM ÇEVRİMİÇİ</span></div></header>
+  <header class="topbar"><div class="topbar-inner"><h1>Siber Olay Müdahale Simülatörü</h1></div></header>
   <main class="workspace">
     <section id="menu" class="menu-screen">
-      <div class="section-heading"><div><p class="eyebrow">EĞİTİM ORTAMI / GÜVENLİ ERİŞİM</p><h2>Vardiya kontrolü</h2></div><span class="classification">KURGUSAL VERİ</span></div>
-      <p>Nöbetçi güvenlik operatörü sensin. Her uyarı için 40 saniyen var: <b>izole et</b> (cihazı ya da hesabı ayır), <b>engelle</b> (kaynağı kes) ya da <b>yok say</b> (zararsız). Tüm veriler kurgudur.</p>
+      <h2>Vardiya kontrolü</h2>
+      <p>Nöbetçi güvenlik operatörüsün. Her uyarı için 40 saniyen var: <b>izole et</b> (cihazı ya da hesabı ayır), <b>engelle</b> (kaynağı kes) ya da <b>yok say</b> (zararsız). Tüm veriler kurgudur.</p>
       <div id="scenario-list" class="scenario-grid"></div>
     </section>
 
     <section id="game" class="game-screen" hidden>
-      <div class="game-heading"><div><p class="eyebrow">CANLI VAKA / MÜDAHALE MASASI</p><h2 id="scenario-title"></h2><p id="brief"></p></div><div class="score-chip"><span>TOPLAM PUAN</span><b id="score">0</b></div></div>
+      <div class="game-heading"><div><h2 id="scenario-title"></h2><p id="brief"></p></div><div class="score-chip"><span>Toplam puan</span><b id="score">0</b></div></div>
       <div class="game-grid">
-        <aside class="queue-panel panel"><div class="panel-heading"><span class="panel-index">01</span><h3>Uyarı kuyruğu</h3><span class="panel-meta">SIRALI</span></div><ol id="queue"></ol></aside>
+        <aside class="queue-panel panel"><h3>Uyarı kuyruğu</h3><ol id="queue"></ol></aside>
         <div class="incident-column">
-          <article class="alert-card panel"><div class="panel-heading"><span class="panel-index">02</span><h3>Etkin uyarı</h3><div class="timer-readout"><span>KALAN SÜRE</span><b id="time">40</b><small>SN</small></div></div><progress id="time-bar"></progress><div class="alert-content"><small id="alert-source"></small><h3 id="alert-title"></h3><p class="alert-hint">Kaynak ve olay ayrıntılarını inceleyip müdahale kararını ver.</p></div></article>
-          <section class="log-panel panel"><div class="panel-heading"><span class="panel-index">03</span><h3>Telemetri akışı</h3><span class="live-tag"><i></i> AKIŞ CANLI</span></div><ul id="log"></ul></section>
+          <article class="alert-card panel"><div class="timer-readout"><span>Kalan süre</span><b id="time">40</b><small>saniye</small></div><progress id="time-bar"></progress><div class="alert-content"><small id="alert-source"></small><h3 id="alert-title"></h3><p class="alert-hint">Kaynak ve olay ayrıntılarını inceleyip müdahale kararını ver.</p></div></article>
+          <section class="decision-panel"><h3>Nasıl müdahale edeceksin?</h3><p class="key-hint">Tuşlar: 1, 2 ve 3</p><div id="actions">
+            <button type="button" data-action="isolate"><span aria-hidden="true">⊘</span> İzole et <kbd>1</kbd></button>
+            <button type="button" data-action="block"><span aria-hidden="true">■</span> Engelle <kbd>2</kbd></button>
+            <button type="button" data-action="ignore"><span aria-hidden="true">✓</span> Yok say <kbd>3</kbd></button>
+          </div></section>
+          <section class="log-panel panel"><h3>Olay kayıtları</h3><ul id="log"></ul></section>
         </div>
       </div>
-      <section class="decision-panel"><div class="decision-heading"><div><p class="eyebrow">OPERATÖR KARARI</p><h3>Nasıl müdahale edeceksin?</h3></div><span>KLAVYE: 1 / 2 / 3</span></div><div id="actions">
-        <button type="button" data-action="isolate">İzole et (1)</button>
-        <button type="button" data-action="block">Engelle (2)</button>
-        <button type="button" data-action="ignore">Yok say (3)</button>
-      </div></section>
     </section>
 
     <section id="report" class="report-screen" hidden>
-      <p class="eyebrow">VARDİYA SONU / DEĞERLENDİRME</p><h2>Olay raporu</h2>
+      <h2>Olay raporu</h2>
       <p>Puan: <b id="report-score"></b></p>
       <p id="report-summary"></p>
       <ol id="report-list"></ol>
