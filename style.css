@@ -136,5 +136,8 @@ button:focus:not(:focus-visible) { outline: none; }
   .key-hint { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  /* Kısa renk vurguları hareket içermez, açık kalır; yalnız süre şeridinin nabzı ve geçişler kapanır. */
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  #game.urgent #time-bar::-webkit-progress-value { animation: none; }
+  #game.urgent #time-bar::-moz-progress-bar { animation: none; }
 }
