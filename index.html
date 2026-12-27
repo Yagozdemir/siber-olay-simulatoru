@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Siber Olay Müdahale Simülatörü</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>Siber Olay Müdahale Simülatörü</h1></header>
+  <main>
+    <section id="menu">
+      <p>Nöbetçi güvenlik operatörü sensin. Her uyarı için 40 saniyen var: <b>izole et</b> (cihazı ya da hesabı ayır), <b>engelle</b> (kaynağı kes) ya da <b>yok say</b> (zararsız). Tüm veriler kurgudur.</p>
+      <div id="scenario-list"></div>
+    </section>
+
+    <section id="game" hidden>
+      <h2 id="scenario-title"></h2>
+      <p id="brief"></p>
+      <p>Puan: <b id="score">0</b> · Kalan süre: <b id="time">40</b> sn</p>
+      <progress id="time-bar"></progress>
+      <ol id="queue"></ol>
+      <article>
+        <small id="alert-source"></small>
+        <h3 id="alert-title"></h3>
+      </article>
+      <ul id="log"></ul>
+      <div id="actions">
+        <button type="button" data-action="isolate">İzole et (1)</button>
+        <button type="button" data-action="block">Engelle (2)</button>
+        <button type="button" data-action="ignore">Yok say (3)</button>
+      </div>
+    </section>
+
+    <section id="report" hidden>
+      <h2>Olay raporu</h2>
+      <p>Puan: <b id="report-score"></b></p>
+      <p id="report-summary"></p>
+      <ol id="report-list"></ol>
+      <button type="button" id="again">Senaryolara dön</button>
+    </section>
+  </main>
+  <script src="engine.js"></script>
+  <script src="scenarios.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
