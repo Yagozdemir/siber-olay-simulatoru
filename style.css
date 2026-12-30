@@ -533,7 +533,7 @@ kbd { font: 600 12px "Segoe UI", sans-serif; padding: 1px 5px; border-radius: 4p
 }
 html[lang="en"] #log .sep::before, html[lang="en"] #log::after { content: "watch@hq:~$ " }
 html[lang="en"] #log::after { content: "▮" }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .skyline { animation: approach 30s ease-in-out infinite alternate }
   .skyline::after {
     content: "";

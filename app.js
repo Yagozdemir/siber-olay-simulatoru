@@ -18,7 +18,7 @@ const ROUTES = {
   files: 'M204 141V240L300 288V375',
   servers: 'M300 288 396 240 498 291V375',
 };
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = matchMedia('not all');
 let run, started, timer, scoreFrame, level = 'easy';
 
 function flash(node, className) {
